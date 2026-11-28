@@ -95,7 +95,7 @@
           <button id="btn-open-picker-modal" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-ys-50 hover:bg-ys-100 border border-ys-200 text-ys-700 text-xs font-bold transition">
             <i class="fa-solid fa-id-badge"></i>
             <span>Picker Eşleştir</span>
-            <span id="unknown-picker-badge" class="hidden px-1.5 py-0.2 rounded-full bg-ys-500 text-white text-[10px]">1</span>
+            <span id="unknown-picker-badge" class="hidden px-1.5 py-0.5 rounded-full bg-ys-500 text-white text-[10px]">1</span>
           </button>
 
           <!-- Ayarlar & Güvenlik -->
@@ -311,6 +311,444 @@
     </section>
 
     <!-- ========================================================= -->
+    <!-- SEKME 2: EXCEL YÜKLE & FRAUD AYIKLAMA -->
+    <!-- ========================================================= -->
+    <section id="tab-upload" class="tab-content hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-5">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Günlük / Toplu nSFR Excel Yükle</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Kaydetmeden önce müşteri kaynaklı <strong>Fraud</strong> işlemleri işaretleyin. Mükerrer kayıtlar (Order Id + SKU) otomatik elenir.</p>
+          </div>
+          <button id="btn-download-template" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition self-start md:self-auto">
+            <i class="fa-solid fa-download text-ys-500"></i>Örnek nSFR Şablonu İndir
+          </button>
+        </div>
+
+        <!-- Sürükle-Bırak Alanı -->
+        <div id="drop-zone" class="border-2 border-dashed border-slate-300 hover:border-ys-500 bg-slate-50 hover:bg-ys-50/40 rounded-2xl p-8 text-center cursor-pointer transition">
+          <input type="file" id="excel-file-input" accept=".xlsx,.xls,.csv" class="hidden" />
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-ys-50 text-ys-500 flex items-center justify-center text-2xl mb-3 shadow-sm">
+            <i class="fa-solid fa-file-excel"></i>
+          </div>
+          <p class="text-sm font-bold text-slate-800">Excel (.xlsx, .xls) veya CSV dosyanızı buraya sürükleyin ya da tıklayın</p>
+          <p class="text-xs text-slate-500 mt-1">Picker ID sütunu otomatik olarak kayıtlı çalışan isimleriyle eşleştirilir.</p>
+        </div>
+
+        <!-- Günlük Sipariş Hacmi (Opsiyonel) -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-xs">
+          <div class="flex items-center gap-2 text-slate-600">
+            <i class="fa-solid fa-circle-info text-ys-500"></i>
+            <span>Tek gün yüklüyorsanız o günün gerçek toplam sipariş sayısını girebilirsiniz (boş bırakılırsa otomatik <strong id="upload-avg-vol-label">280</strong> kullanılır):</span>
+          </div>
+          <input type="number" id="upload-day-volume-input" placeholder="Örn: 315" min="1" class="w-28 px-3 py-1.5 rounded-lg border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-ys-500" />
+        </div>
+      </div>
+
+      <!-- Önizleme ve Fraud Ayıklama Tablosu -->
+      <div id="staging-panel" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-slate-50/70">
+          <div class="flex items-center gap-2.5">
+            <h3 class="font-extrabold text-slate-900 text-sm sm:text-base">Yükleme Önizlemesi &amp; Fraud Kontrolü</h3>
+            <span id="staging-count-badge" class="px-2.5 py-0.5 rounded-full bg-ys-100 text-ys-700 text-xs font-bold">0 Yeni</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="btn-clear-staging" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold transition">İptal</button>
+            <button id="btn-commit-firebase" class="px-4 py-2 rounded-xl bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
+              <i class="fa-solid fa-cloud-arrow-up"></i>Veritabanına Kaydet
+            </button>
+          </div>
+        </div>
+        <div class="overflow-x-auto custom-scrollbar max-h-[500px]">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold sticky top-0 z-10">
+              <tr>
+                <th class="p-3">Durum</th>
+                <th class="p-3">Tarih</th>
+                <th class="p-3">Sipariş No</th>
+                <th class="p-3">Picker</th>
+                <th class="p-3">Kusur (TR)</th>
+                <th class="p-3">Ürün (TR)</th>
+                <th class="p-3 text-right">Maliyet</th>
+                <th class="p-3 text-center">Fraud İşaretle</th>
+              </tr>
+            </thead>
+            <tbody id="staging-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 3: ÇALIŞAN HAFIZASI & AI KOÇLUK -->
+    <!-- ========================================================= -->
+    <section id="tab-employees" class="tab-content hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Çalışan Hafızası &amp; Yapay Zeka Koçluk</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Karta tıklayarak geçmiş kusurları inceleyin, <strong>Gemini AI</strong> ile WhatsApp geri bildirim metni oluşturun.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+            <input type="text" id="employee-search" placeholder="Çalışan veya ID ara..." class="pl-8 pr-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ys-500 w-52" />
+          </div>
+          <button id="btn-open-roster-modal" class="px-3.5 py-2 rounded-xl bg-ys-50 hover:bg-ys-100 border border-ys-200 text-ys-700 text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-user-plus"></i>0 Kusurlu Çalışan Ekle
+          </button>
+        </div>
+      </div>
+
+      <div id="employees-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 4: KUSURSUZLAR PODYUMU (PDF & PNG) -->
+    <!-- ========================================================= -->
+    <section id="tab-podium" class="tab-content hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">En Az Kusurlu Gönderenler Podyumu</h2>
+          <p class="text-xs sm:text-sm text-slate-500">Seçili tarih aralığında Fraud hariç en az kusurlu sipariş hazırlayan Balçova depo yıldızları.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-podium-add-zero" class="px-3.5 py-2 rounded-xl bg-ys-50 hover:bg-ys-100 border border-ys-200 text-ys-700 text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-user-plus"></i>0 Kusurlu Ekle
+          </button>
+          <button id="btn-download-podium-png" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-image"></i>PNG İndir
+          </button>
+          <button id="btn-download-podium-pdf" class="px-4 py-2 rounded-xl bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-file-pdf"></i>PDF İndir
+          </button>
+        </div>
+      </div>
+
+      <!-- Podyum Çıktı Alanı -->
+      <div id="podium-export-area" class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-sm max-w-4xl mx-auto">
+        <div class="text-center mb-8">
+          <span class="inline-block px-3 py-1 rounded-full bg-ys-50 text-ys-600 border border-ys-200 text-xs font-extrabold uppercase tracking-wider mb-2">Yemeksepeti Market • Balçova (İzmir)</span>
+          <h3 class="text-2xl sm:text-3xl font-black text-slate-900">🏆 Kusursuzlar Podyumu</h3>
+          <p id="podium-period-subtitle" class="text-xs sm:text-sm text-slate-500 font-semibold mt-1">Dönem: Tüm Tarihler • Kalite Şampiyonları</p>
+        </div>
+
+        <div id="podium-top3-container" class="grid grid-cols-1 sm:grid-cols-3 gap-6 items-end mb-8 pt-6"></div>
+
+        <div class="border-t border-slate-100 pt-5">
+          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Diğer Sıralama</h4>
+          <div id="podium-honorable-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-medium">
+          <span>Yemeksepeti Market Kalite Yönetimi</span>
+          <span id="podium-generated-date"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- SEKME 5: DETAYLI SİPARİŞLER & WHATSAPP -->
+    <!-- ========================================================= -->
+    <section id="tab-orders" class="tab-content hidden animate-fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900">Detaylı Kusurlu Siparişler &amp; WhatsApp Raporu</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Filtrelenmiş listeyi doğrudan WhatsApp grubunda paylaşılacak PNG görseli olarak indirebilirsiniz.</p>
+          </div>
+          <button id="btn-open-wa-preview" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition self-start sm:self-auto">
+            <i class="fa-brands fa-whatsapp text-base"></i>WhatsApp Rapor Görseli (PNG)
+          </button>
+        </div>
+
+        <!-- Filtreler -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2 border-t border-slate-100">
+          <input type="text" id="orders-search" placeholder="Sipariş No, SKU, Ürün veya İsim..." class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-ys-500" />
+          <select id="orders-filter-employee" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-ys-500">
+            <option value="">Tüm Çalışanlar</option>
+          </select>
+          <select id="orders-filter-defect" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-ys-500">
+            <option value="">Tüm Kusur Tipleri</option>
+          </select>
+          <select id="orders-filter-fraud" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-700 bg-white focus:outline-none focus:ring-2 focus:ring-ys-500">
+            <option value="all">Tümü (Net + Fraud)</option>
+            <option value="net">Sadece Net Depo Kusuru</option>
+            <option value="fraud">Sadece Fraud</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead class="bg-slate-100 text-slate-600 uppercase text-[10px] font-bold">
+              <tr>
+                <th class="p-3">Tarih</th>
+                <th class="p-3">Sipariş No</th>
+                <th class="p-3">Picker</th>
+                <th class="p-3">Kusur (TR)</th>
+                <th class="p-3">Ürün (TR) &amp; SKU</th>
+                <th class="p-3 text-right">Maliyet</th>
+                <th class="p-3 text-center">Durum</th>
+                <th class="p-3 text-right">İşlem</th>
+              </tr>
+            </thead>
+            <tbody id="orders-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODALLAR -->
+  <!-- ========================================================= -->
+
+  <!-- 1. PİCKER EŞLEŞTİRME MODALI -->
+  <div id="picker-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-ys-50">
+        <h3 class="font-extrabold text-ys-900 text-sm flex items-center gap-2"><i class="fa-solid fa-id-badge text-ys-500"></i>Picker ID → İsim Eşleştirme</h3>
+        <button id="btn-close-picker-modal" class="text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-4 space-y-4 overflow-y-auto custom-scrollbar">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <input type="text" id="new-picker-id" placeholder="Picker ID (Örn: 45040)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold focus:outline-none focus:ring-2 focus:ring-ys-500" />
+          <input type="text" id="new-picker-name" placeholder="Ad Soyad" class="px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-ys-500" />
+          <button id="btn-save-picker-entry" class="px-3 py-2 rounded-xl bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold transition">Kaydet / Güncelle</button>
+        </div>
+
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs">
+          <span class="text-slate-600 font-medium">Toplu <strong>Picker Bilgi.xlsx</strong> dosyasından aktar:</span>
+          <label class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white font-bold cursor-pointer transition">
+            Excel Seç <input type="file" id="picker-excel-input" accept=".xlsx,.xls,.csv" class="hidden" />
+          </label>
+        </div>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px]">
+              <tr><th class="p-2.5">Picker ID</th><th class="p-2.5">Çalışan Adı</th><th class="p-2.5 text-right">İşlem</th></tr>
+            </thead>
+            <tbody id="picker-dict-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. AYARLAR & GÜVENLİK MODALI -->
+  <div id="settings-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2"><i class="fa-solid fa-sliders text-ys-500"></i>Portal Ayarları &amp; Güvenlik</h3>
+        <button id="btn-close-settings-modal" class="text-slate-500 hover:text-slate-800"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <div class="p-5 space-y-5 text-xs">
+        <div class="space-y-3">
+          <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">KPI &amp; Kur Parametreleri</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label class="block text-slate-500 font-bold mb-1">Hedef (%)</label>
+              <input type="number" id="set-target-rate" step="0.05" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 font-bold" />
+            </div>
+            <div>
+              <label class="block text-slate-500 font-bold mb-1">Günlük Ort. Sip.</label>
+              <input type="number" id="set-daily-avg" step="10" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 font-bold" />
+            </div>
+            <div>
+              <label class="block text-slate-500 font-bold mb-1">EUR/TL Kuru</label>
+              <input type="number" id="set-eur-rate" step="0.1" class="w-full px-2.5 py-2 rounded-xl border border-slate-200 font-bold" />
+            </div>
+          </div>
+          <button id="btn-save-general-settings" class="w-full py-2 rounded-xl bg-ys-500 hover:bg-ys-600 text-white font-bold transition">Parametreleri Kaydet</button>
+        </div>
+
+        <div class="border-t border-slate-200 pt-4 space-y-3">
+          <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Çalışan Silme Şifresi (Varsayılan: 1234)</h4>
+          <div class="grid grid-cols-2 gap-2">
+            <input type="password" id="set-old-pass" placeholder="Mevcut Şifre" class="px-3 py-2 rounded-xl border border-slate-200 font-bold" />
+            <input type="password" id="set-new-pass" placeholder="Yeni Şifre (min 4)" class="px-3 py-2 rounded-xl border border-slate-200 font-bold" />
+          </div>
+          <button id="btn-change-password" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold transition">Şifreyi Güncelle</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. ÇALIŞAN DETAY & AI KOÇLUK MODALI -->
+  <div id="employee-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-3xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-ys-50">
+        <div class="flex items-center gap-3">
+          <div id="emp-modal-avatar" class="w-10 h-10 rounded-xl bg-ys-500 text-white font-black flex items-center justify-center text-sm"></div>
+          <div>
+            <h3 id="emp-modal-name" class="font-extrabold text-slate-900 text-sm sm:text-base"></h3>
+            <p id="emp-modal-subtitle" class="text-[11px] text-slate-600 font-medium"></p>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-modal-delete-emp" class="px-2.5 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold transition"><i class="fa-solid fa-trash-can mr-1"></i>Sil</button>
+          <button id="btn-close-emp-modal" class="text-slate-500 hover:text-slate-800 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scrollbar space-y-5">
+        <!-- AI Koçluk Üretici -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-slate-800 text-xs flex items-center gap-1.5"><i class="fa-solid fa-wand-magic-sparkles text-ys-500"></i>Yapay Zeka (Gemini) Koçluk &amp; WhatsApp Mesajı</h4>
+            <div class="flex items-center gap-2">
+              <select id="ai-tone-select" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-semibold">
+                <option value="yapici">Yapıcı &amp; Motive Edici</option>
+                <option value="kisa">Kısa WhatsApp Mesajı</option>
+                <option value="resmi">Net &amp; Resmi Uyarı</option>
+              </select>
+              <button id="btn-generate-ai-coaching" class="px-3 py-1.5 rounded-lg bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold transition">✨ AI ile Hazırla</button>
+            </div>
+          </div>
+          <textarea id="emp-modal-feedback-text" rows="5" class="w-full p-3 rounded-xl border border-slate-200 text-xs text-slate-800 font-medium focus:outline-none focus:ring-2 focus:ring-ys-500"></textarea>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-copy-feedback" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition"><i class="fa-regular fa-copy mr-1"></i>Kopyala</button>
+            <a id="btn-wa-feedback" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"><i class="fa-brands fa-whatsapp mr-1"></i>WhatsApp'ta Aç</a>
+            <button id="btn-save-ai-to-notes" class="px-3 py-1.5 rounded-lg bg-ys-50 hover:bg-ys-100 border border-ys-200 text-ys-700 text-xs font-bold transition"><i class="fa-solid fa-bookmark mr-1"></i>Notlara Kaydet</button>
+          </div>
+        </div>
+
+        <!-- Koçluk Notları -->
+        <div class="space-y-2">
+          <h4 class="font-extrabold text-slate-800 text-xs">Koçluk &amp; Görüşme Notları</h4>
+          <div class="flex gap-2">
+            <input type="text" id="emp-new-note-input" placeholder="Yeni koçluk notu ekle..." class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-ys-500" />
+            <button id="btn-add-emp-note" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">Ekle</button>
+          </div>
+          <div id="emp-notes-list" class="space-y-2 max-h-36 overflow-y-auto custom-scrollbar"></div>
+        </div>
+
+        <!-- Geçmiş Kusurlu Siparişler -->
+        <div class="space-y-2">
+          <h4 class="font-extrabold text-slate-800 text-xs">Seçili Dönem Kusurlu Sipariş Geçmişi</h4>
+          <div class="border border-slate-200 rounded-xl overflow-hidden max-h-56 overflow-y-auto custom-scrollbar">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-100 text-slate-600 font-bold text-[10px] uppercase sticky top-0">
+                <tr><th class="p-2">Tarih</th><th class="p-2">Sipariş No</th><th class="p-2">Kusur</th><th class="p-2">Ürün</th><th class="p-2 text-right">Maliyet</th><th class="p-2 text-center">Durum</th></tr>
+              </thead>
+              <tbody id="emp-modal-history-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 0 KUSURLU ÇALIŞAN EKLEME MODALI -->
+  <div id="roster-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-slate-900 text-sm">0 Kusurlu Çalışan Ekle</h3>
+        <button id="btn-close-roster-modal" class="text-slate-400 hover:text-slate-700"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <p class="text-xs text-slate-500">Hiç kusurlu siparişi olmayan çalışanları podyumda göstermek için ekleyin.</p>
+      <input type="text" id="roster-name-input" placeholder="Çalışan Adı Soyadı" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-ys-500" />
+      <button id="btn-save-roster" class="w-full py-2.5 rounded-xl bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold transition">Podyuma Ekle</button>
+    </div>
+  </div>
+
+  <!-- 5. ŞİFRE KORUMALI SİLME MODALI -->
+  <div id="password-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 space-y-4">
+      <h3 class="font-extrabold text-rose-700 text-sm flex items-center gap-2"><i class="fa-solid fa-lock"></i>Şifre Korumalı Silme</h3>
+      <p id="password-modal-desc" class="text-xs text-slate-600"></p>
+      <input type="password" id="delete-password-input" placeholder="Silme şifresini girin (Varsayılan: 1234)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-rose-500" />
+      <div class="flex justify-end gap-2">
+        <button id="btn-pass-cancel" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">İptal</button>
+        <button id="btn-pass-confirm" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Onayla ve Sil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. GENEL ONAY MODALI -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 space-y-4">
+      <h3 id="confirm-title" class="font-extrabold text-slate-900 text-sm"></h3>
+      <p id="confirm-message" class="text-xs text-slate-600"></p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-confirm-cancel" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">İptal</button>
+        <button id="btn-confirm-ok" class="px-4 py-2 rounded-xl bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold">Onayla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. WHATSAPP RAPOR ÖNİZLEME & PNG İNDİRME MODALI -->
+  <div id="wa-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2"><i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i>WhatsApp Rapor Görseli Önizleme</h3>
+        <div class="flex items-center gap-2">
+          <button id="btn-download-wa-png" class="px-4 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition"><i class="fa-solid fa-download mr-1"></i>PNG İndir</button>
+          <button id="btn-close-wa-modal" class="text-slate-500 hover:text-slate-800 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+        </div>
+      </div>
+
+      <div class="p-4 overflow-y-auto custom-scrollbar bg-slate-100">
+        <div id="wa-export-card" class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200 max-w-xl mx-auto">
+          <!-- Kırmızı/Pembe Başlık -->
+          <div class="bg-ys-500 text-white p-5 flex items-center justify-between">
+            <div>
+              <p class="text-[10px] font-bold uppercase tracking-widest opacity-90">YEMEKSEPETİ MARKET • BALÇOVA (İZMİR)</p>
+              <h4 class="text-xl font-black mt-0.5">nSFR Kalite &amp; Kusurlu Sipariş Raporu</h4>
+              <p id="wa-card-period" class="text-xs font-semibold opacity-95 mt-1"></p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0">
+              <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+          </div>
+
+          <!-- KPI Özet Satırı -->
+          <div class="grid grid-cols-4 divide-x divide-slate-100 border-b border-slate-200 text-center py-3 bg-slate-50">
+            <div class="px-2">
+              <p class="text-[9px] font-bold text-slate-400 uppercase">Hata Oranı</p>
+              <p id="wa-card-rate" class="text-base font-black text-slate-900"></p>
+              <span id="wa-card-rate-status" class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700"></span>
+            </div>
+            <div class="px-2">
+              <p class="text-[9px] font-bold text-slate-400 uppercase">Benzersiz Sip.</p>
+              <p id="wa-card-net" class="text-base font-black text-ys-600"></p>
+            </div>
+            <div class="px-2">
+              <p class="text-[9px] font-bold text-slate-400 uppercase">Fraud</p>
+              <p id="wa-card-fraud" class="text-base font-black text-amber-600"></p>
+            </div>
+            <div class="px-2">
+              <p class="text-[9px] font-bold text-slate-400 uppercase">İade &amp; Telafi</p>
+              <p id="wa-card-cost" class="text-xs font-black text-emerald-700 mt-1"></p>
+            </div>
+          </div>
+
+          <!-- Detay Tablosu -->
+          <div class="p-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[10px] font-extrabold uppercase text-slate-500">Kusurlu Sipariş Detayları (İlk 35 Kayıt)</span>
+              <span id="wa-card-row-count" class="text-[10px] font-bold text-ys-600"></span>
+            </div>
+            <table class="w-full text-left text-[10px] border-collapse">
+              <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
+                <tr><th class="p-1.5">Tarih / Sipariş</th><th class="p-1.5">Picker</th><th class="p-1.5">Ürün &amp; Kusur</th><th class="p-1.5 text-right">Tutar</th></tr>
+              </thead>
+              <tbody id="wa-card-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+
+          <div class="bg-slate-50 px-4 py-2.5 border-t border-slate-200 flex items-center justify-between text-[9px] text-slate-500 font-semibold">
+            <span id="wa-card-target-footer"></span>
+            <span id="wa-card-timestamp"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
   <!-- FIREBASE REALTIME DATABASE, GEMINI API & UYGULAMA MANTIĞI -->
   <!-- ========================================================= -->
   <script type="module">
@@ -335,7 +773,7 @@
     const CCR3_TR_MAP = {
       'Missing item': 'Eksik Ürün',
       'Product Quality': 'Ürün Kalitesi',
-      'Spilled food': 'Dökülmüş / Ezilmiş Ürün',
+      'Spilled food': 'Dökülen / Ezilen Ürün',
       'Wrong item': 'Yanlış Ürün',
       'Food quality': 'Gıda Kalitesi',
       'Damaged item': 'Hasarlı Ürün',
@@ -469,7 +907,7 @@
     }
 
     // ---------------------------------------------------------
-    // 2. BAŞLANGIÇ VERİLERİ (1-27 KASIM 2026 & PICKER SÖZLÜĞÜ)
+    // 2. BAŞLANGIÇ VERİLERİ (1-27 KASIM 2026 — 114 SKU / 97 SİPARİŞ)
     // ---------------------------------------------------------
     const DEFAULT_PICKER_DICT = {
       "475": "Osman AYDIN",
@@ -486,120 +924,120 @@
     };
 
     const RAW_NOVEMBER_DATA = [
-      ["nwvb-2646-5sqt","2026-11-10","39413","Burcu Meşe","B7ZW36","Alfatex Slippers Size 42","General Merchandise","Wrong item","Mixed","OneView",2.07,3.56,5.63,28,28,"Stacked and Split","2026-11-10 19:09"],
-      ["nwvb-2646-ad06","2026-11-09","41842","FATİH ALPEREN ALKAN","MRK.02471","Bestegg Organic Eggs (10 pcs, 53-62 g Medium Size)","Dairy / Chilled / Eggs","Spilled food","Refund","Help Center",2.63,0.0,2.63,7,7,"Stacked","2026-11-09 18:09"],
-      ["nwvb-2646-yg97","2026-11-09","38547","Mahmut Aydemir","MRK.03325","Daily Hand Dough 5-pack","Bread / Bakery","Food quality","Mixed","OneView",3.0,2.75,5.75,3,3,"Stacked","2026-11-09 12:35"],
-      ["nwvb-2644-m4ih","2026-11-02","44283","SABRİ DENİZ GÜLCAN","YS1364","Uno Whole Wheat Sandwich Bread 4 x 70 g","Bread / Bakery","Product Quality","Refund","OneView",1.85,0.0,1.85,4,4,"Stacked","2026-11-02 10:06"],
-      ["nwvb-2645-2f1q","2026-11-02","43273","KEZİBAN YENİKALE TURAN","-","Ürün Belirtilmemiş","-","Product Quality","Compensation","OneView",0.0,3.39,3.39,11,11,"Stacked","2026-11-02 21:50"],
-      ["nwvb-2645-5jiy","2026-11-07","39413","Burcu Meşe","YS4949","Penti Fit 15 Tights – Chestnut – Size 3","General Merchandise","Wrong item","Mixed","Help Center",3.38,1.79,5.17,3,3,"Stacked","2026-11-07 15:27"],
-      ["nwvb-2648-8zxe","2026-11-24","475","Osman AYDIN","MRK.03251","Eti Lifalif Finely Ground Oatmeal 350 g","Packaged Foods","Missing item","Mixed","Help Center",4.72,2.52,7.24,8,8,"Stacked","2026-11-24 17:14"],
-      ["nwvb-2645-1m17","2026-11-08","42002","ERKAN KÜTÜK","YS3194","Lindt Excellence Orange Chocolate 100 g","Snacks","Product Quality","Mixed","OneView",5.31,2.68,7.99,6,6,"Stacked","2026-11-08 22:22"],
-      ["nwvb-2645-iq6i","2026-11-08","43273","KEZİBAN YENİKALE TURAN","MRK.01422","Sütaş Strained Yogurt 750 g","Dairy / Chilled / Eggs","Damaged item","Refund","OneView",4.77,0.0,4.77,4,4,"Stacked","2026-11-08 20:28"],
-      ["nwvb-2647-4edi","2026-11-22","39413","Burcu Meşe","MRK.07002","Daily Bread 210 g","Ready To Consume","Missing item","Mixed","Help Center",3.24,3.6,6.85,23,23,"Stacked","2026-11-22 11:29"],
-      ["nwvb-2647-cdjs","2026-11-22","42002","ERKAN KÜTÜK","YS3839","Ülker Cocostar Extra Delicious Coconut Cream Tablet Chocolate 97 g","Snacks","Missing item","Mixed","OneView",1.53,1.81,3.34,7,7,"Stacked","2026-11-22 18:09"],
-      ["nwvb-2647-fpic","2026-11-22","45040","Bilinmeyen Picker (45040)","MRK.07002","Daily Bread 210 g","Ready To Consume","Missing item","Mixed","Help Center",0.63,3.6,4.24,14,14,"Stacked","2026-11-22 11:25"],
-      ["nwvb-2647-j64u","2026-11-22","40105","GÖKHAN ÇALIK","MRK.00418","Eti Puff Coconut Biscuits 16 g","Snacks","Missing item","Mixed","Help Center",0.14,2.97,3.11,20,20,"Stacked","2026-11-22 20:16"],
-      ["nwvb-2646-ahs0","2026-11-12","30818","Oğuz Çağrı AK","YS5805","Kremi Lip Care Glossy Lip Balm Peach 13 ml","Beauty & Personal care","Missing item","Mixed","Help Center",5.39,3.6,8.99,16,16,"Stacked","2026-11-12 22:25"],
-      ["nwvb-2646-kbbi","2026-11-12","38547","Mahmut Aydemir","YS1112","Taks USB-C Fast Charging & Data Cable White 120 cm","Home / Pet","Wrong item","Mixed","OneView",2.7,1.8,4.49,13,13,"Stacked","2026-11-12 09:39"],
-      ["nwvb-2646-lqub","2026-11-12","38547","Mahmut Aydemir","YS6271","Algida Spoonful ChocoCrush 770 ml","Frozen","Spilled food","Mixed","Help Center",4.13,3.6,7.73,7,7,"Stacked","2026-11-12 14:27"],
-      ["nwvb-2647-eqlm","2026-11-23","42002","ERKAN KÜTÜK","84Q47U","Lionesse Travel Set 100 ml 2 Pieces","Health & Wellness","Wrong item","Mixed","Help Center",4.79,3.62,8.41,6,6,"One to One","2026-11-23 07:34"],
-      ["nwvb-2648-fcmv","2026-11-23","42002","ERKAN KÜTÜK","MRK.02076","La Lorraine Round Bread 265 g","Ready To Consume","Missing item","Mixed","Help Center",1.27,3.62,4.89,6,6,"Stacked","2026-11-23 14:51"],
-      ["nwvb-2647-53zs","2026-11-18","39413","Burcu Meşe","YS1673","La Lorraine Cinnamon-Filled Pastry Roll 78 g","Ready To Consume","Wrong item","Mixed","Help Center",2.35,2.35,4.7,7,7,"Stacked","2026-11-18 09:39"],
-      ["nwvb-2647-kg2z","2026-11-18","37724","Mehmet Yiğit Arslan","YS6311","Uluova Semi-Fat Dil Cheese 150 g","Dairy / Chilled / Eggs","Product Quality","Refund","OneView",3.54,0.0,3.54,5,5,"Stacked","2026-11-18 12:18"],
-      ["nwvb-2645-c8ac","2026-11-06","38547","Mahmut Aydemir","YS1365","Uno Whole Wheat Lavash 325 g","Bread / Bakery","Product Quality","Refund","OneView",2.42,0.0,2.42,2,2,"Stacked","2026-11-06 20:35"],
-      ["nwvb-2647-ong0","2026-11-16","42002","ERKAN KÜTÜK","MRK.07279","Keskinoğlu Cubed Chicken Fillet 500 g","Meat / Seafood","Product Quality","Mixed","OneView",3.37,3.61,6.98,10,10,"Stacked","2026-11-16 11:12"],
-      ["nwvb-2647-bngr","2026-11-16","43273","KEZİBAN YENİKALE TURAN","-","Ürün Belirtilmemiş","-","Missing item","Mixed","Help Center",3.61,1.8,5.41,7,7,"Stacked","2026-11-16 16:41"],
-      ["nwvb-2648-9e6g","2026-11-25","45040","Bilinmeyen Picker (45040)","YS1673","La Lorraine Cinnamon-Filled Pastry Roll 78 g","Ready To Consume","Wrong item","Mixed","Help Center",1.45,2.7,4.15,14,14,"Stacked","2026-11-25 15:16"],
-      ["nwvb-2648-llxd","2026-11-25","38547","Mahmut Aydemir","MRK.06125","La Lorraine Butter Croissant 50 g","Ready To Consume","Spilled food","Mixed","Help Center",1.99,3.6,5.59,25,25,"Stacked","2026-11-25 12:51"],
-      ["nwvb-2648-dxui","2026-11-27","45040","Bilinmeyen Picker (45040)","YS5505","La Lorraine Chocolate Chip Croissant 65 g","Ready To Consume","Product Quality","Refund","OneView",1.09,0.0,1.09,7,7,"Stacked","2026-11-27 16:08"],
-      ["nwvb-2648-vz9u","2026-11-27","38547","Mahmut Aydemir","YS1389","Sushida California Maki 140 g","Frozen","Expired Item","Refund","OneView",2.8,0.0,2.8,15,15,"Stacked","2026-11-27 15:17"],
-      ["nwvb-2646-4gug","2026-11-10","38547","Mahmut Aydemir","YS6246","Bahçıvan Reduced Fat Lactose-Free Sliced Toast Cheese 225 g","Dairy / Chilled / Eggs","Missing item","Mixed","Help Center",4.58,3.56,8.14,5,5,"Stacked","2026-11-10 20:44"],
-      ["nwvb-2646-bd3a","2026-11-10","40105","GÖKHAN ÇALIK","MRK.02725","Uno Sandwich Bread 5 pcs","Bread / Bakery","Missing item","Mixed","Help Center",1.55,3.56,5.11,7,7,"Stacked","2026-11-10 12:48"],
-      ["nwvb-2646-1xmq","2026-11-09","37724","Mehmet Yiğit Arslan","YS3310","Red Tiger Seafood Salad 200 g","Meat / Seafood","Product Quality","Refund","OneView",2.45,0.0,2.45,5,5,"Stacked","2026-11-09 15:54"],
-      ["nwvb-2645-2f1q","2026-11-02","43273","KEZİBAN YENİKALE TURAN","MRK.00759","Uno Whole Wheat Bread 450 g","Bread / Bakery","Product Quality","Refund","OneView",1.95,0.0,1.95,11,11,"Stacked","2026-11-02 21:50"],
-      ["nwvb-2645-54ia","2026-11-02","37724","Mehmet Yiğit Arslan","MRK.06758","İçim Natural Yogurt 1000 g","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",3.74,3.57,7.31,10,10,"Stacked","2026-11-02 14:35"],
-      ["nwvb-2645-k1r3","2026-11-02","41842","FATİH ALPEREN ALKAN","YS5504","La Lorraine Artisan Sun-Dried Tomato & Basil Baguette Bread 124 g","Ready To Consume","Missing item","Mixed","Help Center",0.86,3.57,4.43,11,11,"Stacked","2026-11-02 19:38"],
-      ["nwvb-2645-z6yx","2026-11-02","43273","KEZİBAN YENİKALE TURAN","YS4041","Starbucks Vanilla Flavored Coffee Capsules 51 g","Packaged Foods","Missing item","Mixed","Help Center",3.91,3.57,7.49,13,13,"Stacked","2026-11-02 20:44"],
-      ["nwvb-2645-0n1h","2026-11-07","38547","Mahmut Aydemir","YS4487","La Lorraine Spinach Twister Pastry 55 g","Snacks","Missing item","Mixed","Help Center",0.54,1.79,2.33,19,19,"Stacked","2026-11-07 18:01"],
-      ["nwvb-2647-kzlt","2026-11-19","43273","KEZİBAN YENİKALE TURAN","MRK.00010","Ülker Halley Chocolate Covered Biscuits 30 g","Snacks","Missing item","Mixed","Help Center",0.21,3.61,3.82,10,10,"Stacked","2026-11-19 18:25"],
-      ["nwvb-2647-o3yk","2026-11-19","43273","KEZİBAN YENİKALE TURAN","K31RP5","Algida Viennetta Stick 90 ml","Frozen","Spilled food","Mixed","Help Center",0.58,3.61,4.18,24,24,"Stacked","2026-11-19 20:13"],
-      ["nwvb-2647-4acc","2026-11-19","37724","Mehmet Yiğit Arslan","27FQ3P","Milagro Ready-to-Eat Mango 1 piece","Produce","Wrong item","Mixed","Help Center",2.7,2.71,5.41,17,17,"Stacked","2026-11-19 12:21"],
-      ["nwvb-2646-j82p","2026-11-12","30818","Oğuz Çağrı AK","MRK.00149","Algida Nogger Sandwich Chocolate Caramel 145 ml","Frozen","Missing item","Mixed","Help Center",5.65,3.6,9.25,51,51,"Stacked","2026-11-12 17:33"],
-      ["nwvb-2648-hvhm","2026-11-23","43273","KEZİBAN YENİKALE TURAN","YS2813","Keskinoğlu Chicken Leaf Doner 500 g","Meat / Seafood","Product Quality","Refund","OneView",6.88,0.0,6.88,2,2,"Stacked","2026-11-23 19:59"],
-      ["nwvb-2646-xorb","2026-11-11","40105","GÖKHAN ÇALIK","MRK.06569","Palmolive Aroma Sensations Feel The Massage Peeling Bath and Shower Gel 250 ml","Beauty & Personal care","Spilled food","Mixed","Help Center",2.33,3.59,5.92,6,6,"Stacked","2026-11-11 11:03"],
-      ["nwvb-2645-hjf3","2026-11-06","42002","ERKAN KÜTÜK","YS6658","Deka Home 4 Pack Drawer Organizer","Home / Pet","Missing item","Mixed","OneView",8.23,1.79,10.02,5,5,"Stacked","2026-11-06 15:36"],
-      ["nwvb-2645-hjf3","2026-11-06","42002","ERKAN KÜTÜK","YS2472","Delta Jump Rope ","General Merchandise","Missing item","Mixed","OneView",8.23,1.79,10.02,5,5,"Stacked","2026-11-06 15:36"],
-      ["nwvb-2648-xrt1","2026-11-25","40105","GÖKHAN ÇALIK","YS1833","Eti Gong Pops Honey Mustard 80 g","Snacks","Missing item","Mixed","Help Center",0.94,3.6,4.54,21,21,"Stacked","2026-11-25 15:39"],
-      ["nwvb-2647-5kpo","2026-11-17","38547","Mahmut Aydemir","MRK.01546","Kinder Bueno White White Chocolate 39 g","Snacks","Missing item","Mixed","OneView",5.44,2.16,7.6,4,4,"Stacked","2026-11-17 20:22"],
-      ["nwvb-2648-ckac","2026-11-27","45040","Bilinmeyen Picker (45040)","MRK.01002","Milagro Cocktail Tomatoes 500 g","Produce","Spilled food","Mixed","Help Center",1.43,2.97,4.4,7,7,"Stacked","2026-11-27 15:00"],
-      ["nwvb-2648-y9n9","2026-11-27","475","Osman AYDIN","MRK.01157","Whiskas Multipouch Kitten Meat Varieties Cat Food 4 x 85 g","Home / Pet","Missing item","Mixed","Help Center",1.35,3.6,4.95,8,8,"Stacked","2026-11-27 13:25"],
-      ["nwvb-2645-2reh","2026-11-04","44283","SABRİ DENİZ GÜLCAN","MRK.00538","Coca-Cola Zero Sugar 6 x 250 ml","Beverages","Spilled food","Mixed","Help Center",3.48,3.56,7.04,18,18,"Stacked","2026-11-04 12:58"],
-      ["nwvb-2645-uof7","2026-11-04","44283","SABRİ DENİZ GÜLCAN","HH2H29","La Lorraine Strawberry Donut 56 g","Ready To Consume","Missing item","Mixed","Help Center",2.34,3.56,5.9,44,44,"Stacked and Split","2026-11-04 11:29"],
-      ["nwvb-2646-861r","2026-11-09","39413","Burcu Meşe","MRK.05019","Buzdagi Water 6 x 1.5 L","Beverages","Missing item","Mixed","Help Center",2.47,3.55,6.02,21,21,"Stacked","2026-11-09 18:38"],
-      ["nwvb-2646-gl75","2026-11-09","38547","Mahmut Aydemir","CN4JM5","Emba Food Frozen Avocado Puree 250 g","Frozen","Product Quality","Mixed","OneView",4.53,3.55,8.08,16,16,"Stacked","2026-11-09 10:11"],
-      ["nwvb-2646-r6ya","2026-11-09","39413","Burcu Meşe","YS6015","Unistanbul Paçanga Pastry 180 g","Bread / Bakery","Spilled food","Mixed","Help Center",4.2,3.56,7.77,7,7,"Stacked","2026-11-09 21:42"],
-      ["nwvb-2645-w4mb","2026-11-03","38547","Mahmut Aydemir","YS2641","Protein Ocean Creatine 120 g","Health & Wellness","Missing item","Mixed","OneView",4.28,1.78,6.06,5,5,"Stacked","2026-11-03 14:50"],
-      ["nwvb-2645-54ia","2026-11-02","37724","Mehmet Yiğit Arslan","MRK.04412","Uno Sourdough Whole Wheat Bread 450 g","Bread / Bakery","Spilled food","Mixed","Help Center",3.74,3.57,7.31,10,10,"Stacked","2026-11-02 14:35"],
-      ["nwvb-2647-y1u6","2026-11-21","45040","Bilinmeyen Picker (45040)","YS2379","Fora Gemlik Natural Brined Black Olives 1000 g","Packaged Foods","Spilled food","Mixed","Help Center",3.92,3.61,7.53,11,11,"Stacked","2026-11-21 11:29"],
-      ["nwvb-2647-ltl0","2026-11-19","42002","ERKAN KÜTÜK","YS2162","Akşeker Ground Beef 400 g","Meat / Seafood","Product Quality","Mixed","OneView",5.52,3.61,9.13,6,6,"Stacked","2026-11-19 15:15"],
-      ["nwvb-2648-vjva","2026-11-24","41842","FATİH ALPEREN ALKAN","YS1447","BBM Food Grape Leaves with Olive Oil 200 g","Ready To Consume","Product Quality","Refund","OneView",8.32,0.0,8.32,3,3,"Stacked","2026-11-24 20:50"],
-      ["nwvb-2648-xufb","2026-11-24","40105","GÖKHAN ÇALIK","YS6087","Lindt Extra Creamy Milk Hazelnut Chocolate 80 g","Snacks","Spilled food","Mixed","Help Center",3.92,3.6,7.52,15,15,"Stacked","2026-11-24 21:53"],
-      ["nwvb-2645-1j2q","2026-11-08","43273","KEZİBAN YENİKALE TURAN","OV0966","Milagro Medlar 500 g","Produce","Spilled food","Mixed","Help Center",1.61,3.58,5.18,5,5,"Stacked","2026-11-08 23:09"],
-      ["nwvb-2645-d12g","2026-11-08","42002","ERKAN KÜTÜK","K7SZ99","SVS Battery Powered Fairy LED Light 5 m","Home / Pet","Wrong item","Mixed","Help Center",11.86,3.58,15.44,15,15,"Stacked","2026-11-08 23:03"],
-      ["nwvb-2645-t8qu","2026-11-08","30818","Oğuz Çağrı AK","YS3833","Silivri Arslan Ayran Cup 200 ml","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",1.36,3.58,4.93,15,15,"Stacked","2026-11-08 16:44"],
-      ["nwvb-2647-4edi","2026-11-22","39413","Burcu Meşe","MRK.01583","Fuse Tea Mango & Pineapple Pet Bottle 1 L","Beverages","Missing item","Mixed","Help Center",3.24,3.6,6.85,23,23,"Stacked","2026-11-22 11:29"],
-      ["nwvb-2646-i9l6","2026-11-12","40105","GÖKHAN ÇALIK","YS5269","Akşeker Beef New York Steak 180 g","Meat / Seafood","Product Quality","Refund","OneView",5.98,0.0,5.98,3,3,"Stacked","2026-11-12 12:47"],
-      ["nwvb-2646-j82p","2026-11-12","30818","Oğuz Çağrı AK","MRK.00409","Eti Alaska Frigo Milk Chocolate Bar 60 g","Frozen","Missing item","Mixed","Help Center",5.65,3.6,9.25,51,51,"Stacked","2026-11-12 17:33"],
-      ["nwvb-2644-48l1","2026-11-01","43273","KEZİBAN YENİKALE TURAN","MRK.00663","Ülker Rulokat Hazelnut Wafer 170 g","Snacks","Wrong item","Mixed","Help Center",1.48,2.24,3.72,3,3,"Stacked","2026-11-01 21:09"],
-      ["nwvb-2644-ns7y","2026-11-01","43273","KEZİBAN YENİKALE TURAN","MRK.02066","La Lorraine Turkish Bagel 90 g","Ready To Consume","Missing item","Mixed","Help Center",1.43,3.59,5.02,19,19,"Stacked","2026-11-01 15:49"],
-      ["nwvb-2647-53zs","2026-11-18","39413","Burcu Meşe","MRK.02741","La Lorraine Potato Roll Pastry 75 g","Ready To Consume","Wrong item","Mixed","Help Center",2.35,2.35,4.7,7,7,"Stacked","2026-11-18 09:39"],
-      ["nwvb-2647-mg9a","2026-11-18","37724","Mehmet Yiğit Arslan","YS4008","Uluova Chia Seed Kefir 1 L","Dairy / Chilled / Eggs","Product Quality","Refund","OneView",3.52,0.0,3.52,6,6,"Stacked","2026-11-18 10:22"],
-      ["nwvb-2647-ozso","2026-11-16","38547","Mahmut Aydemir","MRK.05816","Coskun M Eggs 20 pcs","Dairy / Chilled / Eggs","Missing item","Mixed","OneView",3.97,3.61,7.57,5,5,"Stacked","2026-11-16 12:03"],
-      ["nwvb-2648-llxd","2026-11-25","38547","Mahmut Aydemir","MRK.04183","SuperFresh Mini Baguette 300 g","Frozen","Spilled food","Mixed","Help Center",1.99,3.6,5.59,25,25,"Stacked","2026-11-25 12:51"],
-      ["nwvb-2647-feg4","2026-11-17","38547","Mahmut Aydemir","82PVD0","Garnier Lip Moisturizing Care Mask","Beauty & Personal care","Missing item","Mixed","Help Center",5.72,3.61,9.32,31,31,"Stacked","2026-11-17 13:01"],
-      ["nwvb-2647-qcdz","2026-11-17","37724","Mehmet Yiğit Arslan","YS6838","Deka Home Water Absorbent Bath Mat","Home / Pet","Missing item","Mixed","Help Center",5.05,2.52,7.57,2,2,"Stacked","2026-11-17 13:02"],
-      ["nwvb-2648-uwiu","2026-11-27","39413","Burcu Meşe","YS0680","Silivri Arslan Silivri Çömlek Buffalo Yogurt 800 g","Dairy / Chilled / Eggs","Product Quality","Refund","OneView",5.58,0.0,5.58,7,7,"Stacked","2026-11-27 22:38"],
-      ["nwvb-2646-2j5b","2026-11-15","39413","Burcu Meşe","MRK.04182","SuperFresh Baked Sesame Bagel 400 g","Frozen","Wrong item","Mixed","OneView",1.62,2.7,4.32,10,10,"Stacked","2026-11-15 12:54"],
-      ["nwvb-2646-aq81","2026-11-15","40105","GÖKHAN ÇALIK","YS2393","Eker Whipped Yogurt 500 g","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",0.79,3.6,4.39,10,10,"Stacked","2026-11-15 14:57"],
-      ["nwvb-2646-x2gn","2026-11-15","37724","Mehmet Yiğit Arslan","MRK.02471","Bestegg Organic Eggs (10 pcs, 53-62 g Medium Size)","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",2.67,2.7,5.37,9,9,"Stacked","2026-11-15 20:04"],
-      ["nwvb-2646-h6y8","2026-11-13","43273","KEZİBAN YENİKALE TURAN","YS5270","Akşeker Beef Tenderloin 180 g","Meat / Seafood","Product Quality","Refund","OneView",9.01,0.0,9.01,15,15,"Stacked","2026-11-13 13:59"],
-      ["nwvb-2646-mums","2026-11-13","40105","GÖKHAN ÇALIK","604S66","Eyüp Sabri Tuncer Bodrum Mandarin Cologne 150 ml","Beauty & Personal care","Spilled food","Mixed","Help Center",1.4,3.6,5.01,8,8,"Stacked","2026-11-13 11:32"],
-      ["nwvb-2645-h3a5","2026-11-04","39413","Burcu Meşe","YS3936","L'Oréal Paris Revitalift Hydrogel Face Mask","Beauty & Personal care","Missing item","Mixed","OneView",14.58,3.56,18.14,2,2,"Stacked","2026-11-04 22:21"],
-      ["nwvb-2645-7kva","2026-11-03","41842","FATİH ALPEREN ALKAN","YS6311","Uluova Semi-Fat Dil Cheese 150 g","Dairy / Chilled / Eggs","Product Quality","Refund","OneView",3.12,0.0,3.12,6,6,"Stacked","2026-11-03 13:15"],
-      ["nwvb-2645-6gez","2026-11-07","37724","Mehmet Yiğit Arslan","MRK.02066","La Lorraine Turkish Bagel 90 g","Ready To Consume","Food quality","Refund","OneView",1.07,0.0,1.07,12,12,"Stacked","2026-11-07 11:01"],
-      ["nwvb-2647-kw9t","2026-11-19","42002","ERKAN KÜTÜK","MRK.05524","İçim Buttermilk 1 L","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",0.99,3.16,4.14,9,9,"Stacked","2026-11-19 15:05"],
-      ["nwvb-2647-nzyp","2026-11-19","43273","KEZİBAN YENİKALE TURAN","MRK.02326","Hayat Natural Mineral Water 5 L","Beverages","Missing item","Mixed","Help Center",1.13,2.62,3.75,8,8,"Stacked","2026-11-19 21:26"],
-      ["nwvb-2648-bb03","2026-11-24","41842","FATİH ALPEREN ALKAN","MRK.02562","Milagro Sıkmalık Portakal 1 kg","Produce","Product Quality","Refund","OneView",1.44,0.0,1.44,13,13,"Stacked","2026-11-24 18:19"],
-      ["nwvb-2648-qkbg","2026-11-24","475","Osman AYDIN","YS2571","Eker Chocolate Pudding 500 g","Dairy / Chilled / Eggs","Missing item","Refund","OneView",2.05,0.0,2.05,4,4,"Stacked","2026-11-24 12:12"],
-      ["nwvb-2648-vjva","2026-11-24","41842","FATİH ALPEREN ALKAN","YS3474","Bbm Food Cabbage Rolls in Olive Oil 200 g","Ready To Consume","Product Quality","Refund","OneView",8.32,0.0,8.32,3,3,"Stacked","2026-11-24 20:50"],
-      ["nwvb-2648-xufb","2026-11-24","40105","GÖKHAN ÇALIK","YS0215","La Lorraine French Baguette 110 g","Ready To Consume","Spilled food","Mixed","Help Center",3.92,3.6,7.52,15,15,"Stacked","2026-11-24 21:53"],
-      ["nwvb-2645-d12g","2026-11-08","42002","ERKAN KÜTÜK","SMKQ7O","Sinoz No:16 Miracle Oil 100 ml","Beauty & Personal care","Wrong item","Mixed","Help Center",11.86,3.58,15.44,15,15,"Stacked","2026-11-08 23:03"],
-      ["nwvb-2645-iq6i","2026-11-08","43273","KEZİBAN YENİKALE TURAN","6O45Y2","Sütaş Buttermilk 2 L","Dairy / Chilled / Eggs","Damaged item","Refund","OneView",4.77,0.0,4.77,4,4,"Stacked","2026-11-08 20:28"],
-      ["nwvb-2645-zvy2","2026-11-08","30818","Oğuz Çağrı AK","MRK.01002","Milagro Cocktail Tomatoes 500 g","Produce","Product Quality","Refund","OneView",1.76,0.0,1.76,22,22,"Stacked","2026-11-08 16:04"],
-      ["nwvb-2645-zvy2","2026-11-08","30818","Oğuz Çağrı AK","YS2384","Fora Edremit Natural Cracked Green Olives 1000 g","Packaged Foods","Product Quality","Mixed","OneView",7.3,2.68,9.98,22,22,"Stacked","2026-11-08 16:04"],
-      ["nwvb-2646-0rpe","2026-11-14","43273","KEZİBAN YENİKALE TURAN","D5S08V","Selpak Paper Towel 6 pcs","Home / Pet","Product Quality","Mixed","OneView",2.7,3.6,6.31,11,11,"Stacked","2026-11-14 12:31"],
-      ["nwvb-2647-4edi","2026-11-22","39413","Burcu Meşe","MRK.06274","Milagro Cluster Tomato 600 g","Produce","Missing item","Mixed","Help Center",3.24,3.6,6.85,23,23,"Stacked","2026-11-22 11:29"],
-      ["nwvb-2647-k8z9","2026-11-22","39413","Burcu Meşe","MRK.00998","Milagro Premium Avocado 1 piece","Produce","Product Quality","Refund","OneView",1.17,0.0,1.17,6,6,"Stacked","2026-11-22 12:52"],
-      ["nwvb-2647-qkge","2026-11-22","38547","Mahmut Aydemir","MRK.06776","İçim Semi-Skimmed Milk 1 L","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",0.92,2.61,3.53,5,5,"Stacked","2026-11-22 20:53"],
-      ["nwvb-2646-r7xh","2026-11-12","38547","Mahmut Aydemir","MRK.01572","Coca-Cola Zero Sugar Pet Bottle 1 L","Beverages","Spilled food","Mixed","Help Center",1.3,2.7,4.0,7,7,"Stacked","2026-11-12 14:51"],
-      ["nwvb-2644-sjta","2026-11-01","43273","KEZİBAN YENİKALE TURAN","YS3515","Keskinoğlu Chicken Thigh Chops 750 g","Meat / Seafood","Food quality","Mixed","OneView",1.99,3.59,5.58,10,10,"Stacked","2026-11-01 18:17"],
-      ["nwvb-2647-eqlm","2026-11-23","42002","ERKAN KÜTÜK","YS2102","Elidor Travel Size Keratin Hair Conditioner 90 ml","Beauty & Personal care","Wrong item","Mixed","Help Center",4.79,3.62,8.41,6,6,"One to One","2026-11-23 07:34"],
-      ["nwvb-2648-2sgr","2026-11-23","42002","ERKAN KÜTÜK","MRK.07366","La Lorraine Minced Meat & Potato Roll Pastry 75 g","Snacks","Missing item","Mixed","Help Center",2.19,3.62,5.81,9,9,"Stacked","2026-11-23 14:22"],
-      ["nwvb-2646-2d4x","2026-11-11","40105","GÖKHAN ÇALIK","MRK.02281","Bahçıvan Sliced Toast Cheese 225 g","Dairy / Chilled / Eggs","Missing item","Mixed","Help Center",4.55,3.59,8.14,8,8,"Stacked","2026-11-11 11:39"],
-      ["nwvb-2645-mdke","2026-11-06","43273","KEZİBAN YENİKALE TURAN","-","Ürün Belirtilmemiş","-","Food temperature","Compensation","Help Center",0.0,3.58,3.58,6,6,"Stacked","2026-11-06 20:38"],
-      ["nwvb-2647-gm62","2026-11-16","38547","Mahmut Aydemir","-","Ürün Belirtilmemiş","-","Food quality","Compensation","OneView",0.0,2.71,2.71,2,2,"Stacked","2026-11-16 18:42"],
-      ["nwvb-2647-gm62","2026-11-16","38547","Mahmut Aydemir","MRK.02459","Milagro Satsuma Tangerine 1 kg","Produce","Food quality","Refund","OneView",1.26,0.0,1.26,2,2,"Stacked","2026-11-16 18:42"],
-      ["nwvb-2648-1x48","2026-11-25","39413","Burcu Meşe","YS1112","Taks USB-C Fast Charging & Data Cable White 120 cm","Home / Pet","Product Quality","Mixed","OneView",3.51,2.7,6.2,2,2,"Stacked","2026-11-25 23:15"],
-      ["nwvb-2648-29rf","2026-11-25","39413","Burcu Meşe","YS2484","Schar Gluten-free Lavash 160 g","Bread / Bakery","Product Quality","Refund","OneView",4.24,0.0,4.24,5,5,"Stacked","2026-11-25 22:18"],
-      ["nwvb-2648-tga5","2026-11-25","42002","ERKAN KÜTÜK","YS3300","Simply Fresh Ginger Shot 80 ml","Produce","Product Quality","Refund","OneView",3.95,0.0,3.95,12,12,"Stacked","2026-11-25 11:14"],
-      ["nwvb-2647-5kpo","2026-11-17","38547","Mahmut Aydemir","YS1434","Nooshi Chicken and Vegetable Noodle 300 g","Ready To Consume","Missing item","Mixed","OneView",5.44,2.16,7.6,4,4,"Stacked","2026-11-17 20:22"],
-      ["nwvb-2647-feg4","2026-11-17","38547","Mahmut Aydemir","YS6698","Kremi BioCellular Sheet Mask 30 ml","Beauty & Personal care","Missing item","Mixed","Help Center",5.72,3.61,9.32,31,31,"Stacked","2026-11-17 13:01"],
-      ["nwvb-2648-6j3u","2026-11-27","45040","Bilinmeyen Picker (45040)","YS1250","Clear Men Shampoo 350 ml","Beauty & Personal care","Missing item","Mixed","OneView",1.89,1.8,3.69,5,5,"Stacked","2026-11-27 17:18"],
-      ["nwvb-2648-z2u7","2026-11-27","45040","Bilinmeyen Picker (45040)","YS3839","Ülker Cocostar Extra Delicious Coconut Cream Tablet Chocolate 97 g","Snacks","Missing item","Mixed","Help Center",1.53,3.15,4.68,8,8,"Stacked","2026-11-27 13:27"],
-      ["nwvb-2646-hlux","2026-11-15","43273","KEZİBAN YENİKALE TURAN","MRK.02066","La Lorraine Turkish Bagel 90 g","Ready To Consume","Missing item","Mixed","Help Center",0.36,3.6,3.96,15,15,"Stacked","2026-11-15 10:08"],
-      ["nwvb-2646-12aq","2026-11-13","30818","Oğuz Çağrı AK","MRK.00330","Eti Topkek Fruit Cake 40 g","Snacks","Missing item","Mixed","Help Center",0.26,3.6,3.87,18,18,"Stacked","2026-11-13 22:43"],
-      ["nwvb-2646-9gcp","2026-11-13","43273","KEZİBAN YENİKALE TURAN","UNOTST","Uno Super Rye Toast Bread 500 g","Bread / Bakery","Product Quality","Mixed","OneView",2.12,3.6,5.73,12,12,"Stacked","2026-11-13 10:46"],
-      ["nwvb-2646-g2pl","2026-11-13","39413","Burcu Meşe","MRK.03902","Kellogg's Special K Dark Chocolate Breakfast Cereal 400 g","Packaged Foods","Wrong item","Mixed","Help Center",2.43,3.33,5.76,9,9,"Stacked","2026-11-13 12:04"]
+      ["nwvb-2646-5sqt","2026-11-10","39413","Burcu Meşe","B7ZW36","Alfatex Slippers Size 42","General Merchandise","Wrong item","Mixed","OneView",2.07,3.56,5.63],
+      ["nwvb-2646-ad06","2026-11-09","41842","FATİH ALPEREN ALKAN","MRK.02471","Bestegg Organic Eggs (10 pcs, 53-62 g Medium Size)","Dairy / Chilled / Eggs","Spilled food","Refund","Help Center",2.63,0.0,2.63],
+      ["nwvb-2646-yg97","2026-11-09","38547","Mahmut Aydemir","MRK.03325","Daily Hand Dough 5-pack","Bread / Bakery","Food quality","Mixed","OneView",3.0,2.75,5.75],
+      ["nwvb-2644-m4ih","2026-11-02","44283","SABRİ DENİZ GÜLCAN","YS1364","Uno Whole Wheat Sandwich Bread 4 x 70 g","Bread / Bakery","Product Quality","Refund","OneView",1.85,0.0,1.85],
+      ["nwvb-2645-2f1q","2026-11-02","43273","KEZİBAN YENİKALE TURAN","-","Ürün Belirtilmemiş","-","Product Quality","Compensation","OneView",0.0,3.39,3.39],
+      ["nwvb-2645-5jiy","2026-11-07","39413","Burcu Meşe","YS4949","Penti Fit 15 Tights – Chestnut – Size 3","General Merchandise","Wrong item","Mixed","Help Center",3.38,1.79,5.17],
+      ["nwvb-2648-8zxe","2026-11-24","475","Osman AYDIN","MRK.03251","Eti Lifalif Finely Ground Oatmeal 350 g","Packaged Foods","Missing item","Mixed","Help Center",4.72,2.52,7.24],
+      ["nwvb-2645-1m17","2026-11-08","42002","ERKAN KÜTÜK","YS3194","Lindt Excellence Orange Chocolate 100 g","Snacks","Product Quality","Mixed","OneView",5.31,2.68,7.99],
+      ["nwvb-2645-iq6i","2026-11-08","43273","KEZİBAN YENİKALE TURAN","MRK.01422","Sütaş Strained Yogurt 750 g","Dairy / Chilled / Eggs","Damaged item","Refund","OneView",4.77,0.0,4.77],
+      ["nwvb-2647-4edi","2026-11-22","39413","Burcu Meşe","MRK.07002","Daily Bread 210 g","Ready To Consume","Missing item","Mixed","Help Center",3.24,3.6,6.85],
+      ["nwvb-2647-cdjs","2026-11-22","42002","ERKAN KÜTÜK","YS3839","Ülker Cocostar Extra Delicious Coconut Cream Tablet Chocolate 97 g","Snacks","Missing item","Mixed","OneView",1.53,1.81,3.34],
+      ["nwvb-2647-fpic","2026-11-22","45040","Bilinmeyen Picker (45040)","MRK.07002","Daily Bread 210 g","Ready To Consume","Missing item","Mixed","Help Center",0.63,3.6,4.24],
+      ["nwvb-2647-j64u","2026-11-22","40105","GÖKHAN ÇALIK","MRK.00418","Eti Puff Coconut Biscuits 16 g","Snacks","Missing item","Mixed","Help Center",0.14,2.97,3.11],
+      ["nwvb-2646-ahs0","2026-11-12","30818","Oğuz Çağrı AK","YS5805","Kremi Lip Care Glossy Lip Balm Peach 13 ml","Beauty & Personal care","Missing item","Mixed","Help Center",5.39,3.6,8.99],
+      ["nwvb-2646-kbbi","2026-11-12","38547","Mahmut Aydemir","YS1112","Taks USB-C Fast Charging & Data Cable White 120 cm","Home / Pet","Wrong item","Mixed","OneView",2.7,1.8,4.49],
+      ["nwvb-2646-lqub","2026-11-12","38547","Mahmut Aydemir","YS6271","Algida Spoonful ChocoCrush 770 ml","Frozen","Spilled food","Mixed","Help Center",4.13,3.6,7.73],
+      ["nwvb-2647-eqlm","2026-11-23","42002","ERKAN KÜTÜK","84Q47U","Lionesse Travel Set 100 ml 2 Pieces","Health & Wellness","Wrong item","Mixed","Help Center",4.79,3.62,8.41],
+      ["nwvb-2648-fcmv","2026-11-23","42002","ERKAN KÜTÜK","MRK.02076","La Lorraine Round Bread 265 g","Ready To Consume","Missing item","Mixed","Help Center",1.27,3.62,4.89],
+      ["nwvb-2647-53zs","2026-11-18","39413","Burcu Meşe","YS1673","La Lorraine Cinnamon-Filled Pastry Roll 78 g","Ready To Consume","Wrong item","Mixed","Help Center",2.35,2.35,4.7],
+      ["nwvb-2647-kg2z","2026-11-18","37724","Mehmet Yiğit Arslan","YS6311","Uluova Semi-Fat Dil Cheese 150 g","Dairy / Chilled / Eggs","Product Quality","Refund","OneView",3.54,0.0,3.54],
+      ["nwvb-2645-c8ac","2026-11-06","38547","Mahmut Aydemir","YS1365","Uno Whole Wheat Lavash 325 g","Bread / Bakery","Product Quality","Refund","OneView",2.42,0.0,2.42],
+      ["nwvb-2647-ong0","2026-11-16","42002","ERKAN KÜTÜK","MRK.07279","Keskinoğlu Cubed Chicken Fillet 500 g","Meat / Seafood","Product Quality","Mixed","OneView",3.37,3.61,6.98],
+      ["nwvb-2647-bngr","2026-11-16","43273","KEZİBAN YENİKALE TURAN","-","Ürün Belirtilmemiş","-","Missing item","Mixed","Help Center",3.61,1.8,5.41],
+      ["nwvb-2648-9e6g","2026-11-25","45040","Bilinmeyen Picker (45040)","YS1673","La Lorraine Cinnamon-Filled Pastry Roll 78 g","Ready To Consume","Wrong item","Mixed","Help Center",1.45,2.7,4.15],
+      ["nwvb-2648-llxd","2026-11-25","38547","Mahmut Aydemir","MRK.06125","La Lorraine Butter Croissant 50 g","Ready To Consume","Spilled food","Mixed","Help Center",1.99,3.6,5.59],
+      ["nwvb-2648-dxui","2026-11-27","45040","Bilinmeyen Picker (45040)","YS5505","La Lorraine Chocolate Chip Croissant 65 g","Ready To Consume","Product Quality","Refund","OneView",1.09,0.0,1.09],
+      ["nwvb-2648-vz9u","2026-11-27","38547","Mahmut Aydemir","YS1389","Sushida California Maki 140 g","Frozen","Expired Item","Refund","OneView",2.8,0.0,2.8],
+      ["nwvb-2646-4gug","2026-11-10","38547","Mahmut Aydemir","YS6246","Bahçıvan Reduced Fat Lactose-Free Sliced Toast Cheese 225 g","Dairy / Chilled / Eggs","Missing item","Mixed","Help Center",4.58,3.56,8.14],
+      ["nwvb-2646-bd3a","2026-11-10","40105","GÖKHAN ÇALIK","MRK.02725","Uno Sandwich Bread 5 pcs","Bread / Bakery","Missing item","Mixed","Help Center",1.55,3.56,5.11],
+      ["nwvb-2646-1xmq","2026-11-09","37724","Mehmet Yiğit Arslan","YS3310","Red Tiger Seafood Salad 200 g","Meat / Seafood","Product Quality","Refund","OneView",2.45,0.0,2.45],
+      ["nwvb-2645-2f1q","2026-11-02","43273","KEZİBAN YENİKALE TURAN","MRK.00759","Uno Whole Wheat Bread 450 g","Bread / Bakery","Product Quality","Refund","OneView",1.95,0.0,1.95],
+      ["nwvb-2645-54ia","2026-11-02","37724","Mehmet Yiğit Arslan","MRK.06758","İçim Natural Yogurt 1000 g","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",3.74,3.57,7.31],
+      ["nwvb-2645-k1r3","2026-11-02","41842","FATİH ALPEREN ALKAN","YS5504","La Lorraine Artisan Sun-Dried Tomato & Basil Baguette Bread 124 g","Ready To Consume","Missing item","Mixed","Help Center",0.86,3.57,4.43],
+      ["nwvb-2645-z6yx","2026-11-02","43273","KEZİBAN YENİKALE TURAN","YS4041","Starbucks Vanilla Flavored Coffee Capsules 51 g","Packaged Foods","Missing item","Mixed","Help Center",3.91,3.57,7.49],
+      ["nwvb-2645-0n1h","2026-11-07","38547","Mahmut Aydemir","YS4487","La Lorraine Spinach Twister Pastry 55 g","Snacks","Missing item","Mixed","Help Center",0.54,1.79,2.33],
+      ["nwvb-2647-kzlt","2026-11-19","43273","KEZİBAN YENİKALE TURAN","MRK.00010","Ülker Halley Chocolate Covered Biscuits 30 g","Snacks","Missing item","Mixed","Help Center",0.21,3.61,3.82],
+      ["nwvb-2647-o3yk","2026-11-19","43273","KEZİBAN YENİKALE TURAN","K31RP5","Algida Viennetta Stick 90 ml","Frozen","Spilled food","Mixed","Help Center",0.58,3.61,4.18],
+      ["nwvb-2647-4acc","2026-11-19","37724","Mehmet Yiğit Arslan","27FQ3P","Milagro Ready-to-Eat Mango 1 piece","Produce","Wrong item","Mixed","Help Center",2.7,2.71,5.41],
+      ["nwvb-2646-j82p","2026-11-12","30818","Oğuz Çağrı AK","MRK.00149","Algida Nogger Sandwich Chocolate Caramel 145 ml","Frozen","Missing item","Mixed","Help Center",5.65,3.6,9.25],
+      ["nwvb-2648-hvhm","2026-11-23","43273","KEZİBAN YENİKALE TURAN","YS2813","Keskinoğlu Chicken Leaf Doner 500 g","Meat / Seafood","Product Quality","Refund","OneView",6.88,0.0,6.88],
+      ["nwvb-2646-xorb","2026-11-11","40105","GÖKHAN ÇALIK","MRK.06569","Palmolive Aroma Sensations Feel The Massage Peeling Bath and Shower Gel 250 ml","Beauty & Personal care","Spilled food","Mixed","Help Center",2.33,3.59,5.92],
+      ["nwvb-2645-hjf3","2026-11-06","42002","ERKAN KÜTÜK","YS6658","Deka Home 4 Pack Drawer Organizer","Home / Pet","Missing item","Mixed","OneView",8.23,1.79,10.02],
+      ["nwvb-2645-hjf3","2026-11-06","42002","ERKAN KÜTÜK","YS2472","Delta Jump Rope","General Merchandise","Missing item","Mixed","OneView",8.23,1.79,10.02],
+      ["nwvb-2648-xrt1","2026-11-25","40105","GÖKHAN ÇALIK","YS1833","Eti Gong Pops Honey Mustard 80 g","Snacks","Missing item","Mixed","Help Center",0.94,3.6,4.54],
+      ["nwvb-2647-5kpo","2026-11-17","38547","Mahmut Aydemir","MRK.01546","Kinder Bueno White White Chocolate 39 g","Snacks","Missing item","Mixed","OneView",5.44,2.16,7.6],
+      ["nwvb-2648-ckac","2026-11-27","45040","Bilinmeyen Picker (45040)","MRK.01002","Milagro Cocktail Tomatoes 500 g","Produce","Spilled food","Mixed","Help Center",1.43,2.97,4.4],
+      ["nwvb-2648-y9n9","2026-11-27","475","Osman AYDIN","MRK.01157","Whiskas Multipouch Kitten Meat Varieties Cat Food 4 x 85 g","Home / Pet","Missing item","Mixed","Help Center",1.35,3.6,4.95],
+      ["nwvb-2645-2reh","2026-11-04","44283","SABRİ DENİZ GÜLCAN","MRK.00538","Coca-Cola Zero Sugar 6 x 250 ml","Beverages","Spilled food","Mixed","Help Center",3.48,3.56,7.04],
+      ["nwvb-2645-uof7","2026-11-04","44283","SABRİ DENİZ GÜLCAN","HH2H29","La Lorraine Strawberry Donut 56 g","Ready To Consume","Missing item","Mixed","Help Center",2.34,3.56,5.9],
+      ["nwvb-2646-861r","2026-11-09","39413","Burcu Meşe","MRK.05019","Buzdagi Water 6 x 1.5 L","Beverages","Missing item","Mixed","Help Center",2.47,3.55,6.02],
+      ["nwvb-2646-gl75","2026-11-09","38547","Mahmut Aydemir","CN4JM5","Emba Food Frozen Avocado Puree 250 g","Frozen","Product Quality","Mixed","OneView",4.53,3.55,8.08],
+      ["nwvb-2646-r6ya","2026-11-09","39413","Burcu Meşe","YS6015","Unistanbul Paçanga Pastry 180 g","Bread / Bakery","Spilled food","Mixed","Help Center",4.2,3.56,7.77],
+      ["nwvb-2645-w4mb","2026-11-03","38547","Mahmut Aydemir","YS2641","Protein Ocean Creatine 120 g","Health & Wellness","Missing item","Mixed","OneView",4.28,1.78,6.06],
+      ["nwvb-2645-54ia","2026-11-02","37724","Mehmet Yiğit Arslan","MRK.04412","Uno Sourdough Whole Wheat Bread 450 g","Bread / Bakery","Spilled food","Mixed","Help Center",3.74,3.57,7.31],
+      ["nwvb-2647-y1u6","2026-11-21","45040","Bilinmeyen Picker (45040)","YS2379","Fora Gemlik Natural Brined Black Olives 1000 g","Packaged Foods","Spilled food","Mixed","Help Center",3.92,3.61,7.53],
+      ["nwvb-2647-ltl0","2026-11-19","42002","ERKAN KÜTÜK","YS2162","Akşeker Ground Beef 400 g","Meat / Seafood","Product Quality","Mixed","OneView",5.52,3.61,9.13],
+      ["nwvb-2648-vjva","2026-11-24","41842","FATİH ALPEREN ALKAN","YS1447","BBM Food Grape Leaves with Olive Oil 200 g","Ready To Consume","Product Quality","Refund","OneView",8.32,0.0,8.32],
+      ["nwvb-2648-xufb","2026-11-24","40105","GÖKHAN ÇALIK","YS6087","Lindt Extra Creamy Milk Hazelnut Chocolate 80 g","Snacks","Spilled food","Mixed","Help Center",3.92,3.6,7.52],
+      ["nwvb-2645-1j2q","2026-11-08","43273","KEZİBAN YENİKALE TURAN","OV0966","Milagro Medlar 500 g","Produce","Spilled food","Mixed","Help Center",1.61,3.58,5.18],
+      ["nwvb-2645-d12g","2026-11-08","42002","ERKAN KÜTÜK","K7SZ99","SVS Battery Powered Fairy LED Light 5 m","Home / Pet","Wrong item","Mixed","Help Center",11.86,3.58,15.44],
+      ["nwvb-2645-t8qu","2026-11-08","30818","Oğuz Çağrı AK","YS3833","Silivri Arslan Ayran Cup 200 ml","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",1.36,3.58,4.93],
+      ["nwvb-2647-4edi","2026-11-22","39413","Burcu Meşe","MRK.01583","Fuse Tea Mango & Pineapple Pet Bottle 1 L","Beverages","Missing item","Mixed","Help Center",3.24,3.6,6.85],
+      ["nwvb-2646-i9l6","2026-11-12","40105","GÖKHAN ÇALIK","YS5269","Akşeker Beef New York Steak 180 g","Meat / Seafood","Product Quality","Refund","OneView",5.98,0.0,5.98],
+      ["nwvb-2646-j82p","2026-11-12","30818","Oğuz Çağrı AK","MRK.00409","Eti Alaska Frigo Milk Chocolate Bar 60 g","Frozen","Missing item","Mixed","Help Center",5.65,3.6,9.25],
+      ["nwvb-2644-48l1","2026-11-01","43273","KEZİBAN YENİKALE TURAN","MRK.00663","Ülker Rulokat Hazelnut Wafer 170 g","Snacks","Wrong item","Mixed","Help Center",1.48,2.24,3.72],
+      ["nwvb-2644-ns7y","2026-11-01","43273","KEZİBAN YENİKALE TURAN","MRK.02066","La Lorraine Turkish Bagel 90 g","Ready To Consume","Missing item","Mixed","Help Center",1.43,3.59,5.02],
+      ["nwvb-2647-53zs","2026-11-18","39413","Burcu Meşe","MRK.02741","La Lorraine Potato Roll Pastry 75 g","Ready To Consume","Wrong item","Mixed","Help Center",2.35,2.35,4.7],
+      ["nwvb-2647-mg9a","2026-11-18","37724","Mehmet Yiğit Arslan","YS4008","Uluova Chia Seed Kefir 1 L","Dairy / Chilled / Eggs","Product Quality","Refund","OneView",3.52,0.0,3.52],
+      ["nwvb-2647-ozso","2026-11-16","38547","Mahmut Aydemir","MRK.05816","Coskun M Eggs 20 pcs","Dairy / Chilled / Eggs","Missing item","Mixed","OneView",3.97,3.61,7.57],
+      ["nwvb-2648-llxd","2026-11-25","38547","Mahmut Aydemir","MRK.04183","SuperFresh Mini Baguette 300 g","Frozen","Spilled food","Mixed","Help Center",1.99,3.6,5.59],
+      ["nwvb-2647-feg4","2026-11-17","38547","Mahmut Aydemir","82PVD0","Garnier Lip Moisturizing Care Mask","Beauty & Personal care","Missing item","Mixed","Help Center",5.72,3.61,9.32],
+      ["nwvb-2647-qcdz","2026-11-17","37724","Mehmet Yiğit Arslan","YS6838","Deka Home Water Absorbent Bath Mat","Home / Pet","Missing item","Mixed","Help Center",5.05,2.52,7.57],
+      ["nwvb-2648-uwiu","2026-11-27","39413","Burcu Meşe","YS0680","Silivri Arslan Silivri Çömlek Buffalo Yogurt 800 g","Dairy / Chilled / Eggs","Product Quality","Refund","OneView",5.58,0.0,5.58],
+      ["nwvb-2646-2j5b","2026-11-15","39413","Burcu Meşe","MRK.04182","SuperFresh Baked Sesame Bagel 400 g","Frozen","Wrong item","Mixed","OneView",1.62,2.7,4.32],
+      ["nwvb-2646-aq81","2026-11-15","40105","GÖKHAN ÇALIK","YS2393","Eker Whipped Yogurt 500 g","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",0.79,3.6,4.39],
+      ["nwvb-2646-x2gn","2026-11-15","37724","Mehmet Yiğit Arslan","MRK.02471","Bestegg Organic Eggs (10 pcs, 53-62 g Medium Size)","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",2.67,2.7,5.37],
+      ["nwvb-2646-h6y8","2026-11-13","43273","KEZİBAN YENİKALE TURAN","YS5270","Akşeker Beef Tenderloin 180 g","Meat / Seafood","Product Quality","Refund","OneView",9.01,0.0,9.01],
+      ["nwvb-2646-mums","2026-11-13","40105","GÖKHAN ÇALIK","604S66","Eyüp Sabri Tuncer Bodrum Mandarin Cologne 150 ml","Beauty & Personal care","Spilled food","Mixed","Help Center",1.4,3.6,5.01],
+      ["nwvb-2645-h3a5","2026-11-04","39413","Burcu Meşe","YS3936","L'Oréal Paris Revitalift Hydrogel Face Mask","Beauty & Personal care","Missing item","Mixed","OneView",14.58,3.56,18.14],
+      ["nwvb-2645-7kva","2026-11-03","41842","FATİH ALPEREN ALKAN","YS6311","Uluova Semi-Fat Dil Cheese 150 g","Dairy / Chilled / Eggs","Product Quality","Refund","OneView",3.12,0.0,3.12],
+      ["nwvb-2645-6gez","2026-11-07","37724","Mehmet Yiğit Arslan","MRK.02066","La Lorraine Turkish Bagel 90 g","Ready To Consume","Food quality","Refund","OneView",1.07,0.0,1.07],
+      ["nwvb-2647-kw9t","2026-11-19","42002","ERKAN KÜTÜK","MRK.05524","İçim Buttermilk 1 L","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",0.99,3.16,4.14],
+      ["nwvb-2647-nzyp","2026-11-19","43273","KEZİBAN YENİKALE TURAN","MRK.02326","Hayat Natural Mineral Water 5 L","Beverages","Missing item","Mixed","Help Center",1.13,2.62,3.75],
+      ["nwvb-2648-bb03","2026-11-24","41842","FATİH ALPEREN ALKAN","MRK.02562","Milagro Sıkmalık Portakal 1 kg","Produce","Product Quality","Refund","OneView",1.44,0.0,1.44],
+      ["nwvb-2648-qkbg","2026-11-24","475","Osman AYDIN","YS2571","Eker Chocolate Pudding 500 g","Dairy / Chilled / Eggs","Missing item","Refund","OneView",2.05,0.0,2.05],
+      ["nwvb-2648-vjva","2026-11-24","41842","FATİH ALPEREN ALKAN","YS3474","Bbm Food Cabbage Rolls in Olive Oil 200 g","Ready To Consume","Product Quality","Refund","OneView",8.32,0.0,8.32],
+      ["nwvb-2648-xufb","2026-11-24","40105","GÖKHAN ÇALIK","YS0215","La Lorraine French Baguette 110 g","Ready To Consume","Spilled food","Mixed","Help Center",3.92,3.6,7.52],
+      ["nwvb-2645-d12g","2026-11-08","42002","ERKAN KÜTÜK","SMKQ7O","Sinoz No:16 Miracle Oil 100 ml","Beauty & Personal care","Wrong item","Mixed","Help Center",11.86,3.58,15.44],
+      ["nwvb-2645-iq6i","2026-11-08","43273","KEZİBAN YENİKALE TURAN","6O45Y2","Sütaş Buttermilk 2 L","Dairy / Chilled / Eggs","Damaged item","Refund","OneView",4.77,0.0,4.77],
+      ["nwvb-2645-zvy2","2026-11-08","30818","Oğuz Çağrı AK","MRK.01002","Milagro Cocktail Tomatoes 500 g","Produce","Product Quality","Refund","OneView",1.76,0.0,1.76],
+      ["nwvb-2645-zvy2","2026-11-08","30818","Oğuz Çağrı AK","YS2384","Fora Edremit Natural Cracked Green Olives 1000 g","Packaged Foods","Product Quality","Mixed","OneView",7.3,2.68,9.98],
+      ["nwvb-2646-0rpe","2026-11-14","43273","KEZİBAN YENİKALE TURAN","D5S08V","Selpak Paper Towel 6 pcs","Home / Pet","Product Quality","Mixed","OneView",2.7,3.6,6.31],
+      ["nwvb-2647-4edi","2026-11-22","39413","Burcu Meşe","MRK.06274","Milagro Cluster Tomato 600 g","Produce","Missing item","Mixed","Help Center",3.24,3.6,6.85],
+      ["nwvb-2647-k8z9","2026-11-22","39413","Burcu Meşe","MRK.00998","Milagro Premium Avocado 1 piece","Produce","Product Quality","Refund","OneView",1.17,0.0,1.17],
+      ["nwvb-2647-qkge","2026-11-22","38547","Mahmut Aydemir","MRK.06776","İçim Semi-Skimmed Milk 1 L","Dairy / Chilled / Eggs","Spilled food","Mixed","Help Center",0.92,2.61,3.53],
+      ["nwvb-2646-r7xh","2026-11-12","38547","Mahmut Aydemir","MRK.01572","Coca-Cola Zero Sugar Pet Bottle 1 L","Beverages","Spilled food","Mixed","Help Center",1.3,2.7,4.0],
+      ["nwvb-2644-sjta","2026-11-01","43273","KEZİBAN YENİKALE TURAN","YS3515","Keskinoğlu Chicken Thigh Chops 750 g","Meat / Seafood","Food quality","Mixed","OneView",1.99,3.59,5.58],
+      ["nwvb-2647-eqlm","2026-11-23","42002","ERKAN KÜTÜK","YS2102","Elidor Travel Size Keratin Hair Conditioner 90 ml","Beauty & Personal care","Wrong item","Mixed","Help Center",4.79,3.62,8.41],
+      ["nwvb-2648-2sgr","2026-11-23","42002","ERKAN KÜTÜK","MRK.07366","La Lorraine Minced Meat & Potato Roll Pastry 75 g","Snacks","Missing item","Mixed","Help Center",2.19,3.62,5.81],
+      ["nwvb-2646-2d4x","2026-11-11","40105","GÖKHAN ÇALIK","MRK.02281","Bahçıvan Sliced Toast Cheese 225 g","Dairy / Chilled / Eggs","Missing item","Mixed","Help Center",4.55,3.59,8.14],
+      ["nwvb-2645-mdke","2026-11-06","43273","KEZİBAN YENİKALE TURAN","-","Ürün Belirtilmemiş","-","Food temperature","Compensation","Help Center",0.0,3.58,3.58],
+      ["nwvb-2647-gm62","2026-11-16","38547","Mahmut Aydemir","-","Ürün Belirtilmemiş","-","Food quality","Compensation","OneView",0.0,2.71,2.71],
+      ["nwvb-2647-gm62","2026-11-16","38547","Mahmut Aydemir","MRK.02459","Milagro Satsuma Tangerine 1 kg","Produce","Food quality","Refund","OneView",1.26,0.0,1.26],
+      ["nwvb-2648-1x48","2026-11-25","39413","Burcu Meşe","YS1112","Taks USB-C Fast Charging & Data Cable White 120 cm","Home / Pet","Product Quality","Mixed","OneView",3.51,2.7,6.2],
+      ["nwvb-2648-29rf","2026-11-25","39413","Burcu Meşe","YS2484","Schar Gluten-free Lavash 160 g","Bread / Bakery","Product Quality","Refund","OneView",4.24,0.0,4.24],
+      ["nwvb-2648-tga5","2026-11-25","42002","ERKAN KÜTÜK","YS3300","Simply Fresh Ginger Shot 80 ml","Produce","Product Quality","Refund","OneView",3.95,0.0,3.95],
+      ["nwvb-2647-5kpo","2026-11-17","38547","Mahmut Aydemir","YS1434","Nooshi Chicken and Vegetable Noodle 300 g","Ready To Consume","Missing item","Mixed","OneView",5.44,2.16,7.6],
+      ["nwvb-2647-feg4","2026-11-17","38547","Mahmut Aydemir","YS6698","Kremi BioCellular Sheet Mask 30 ml","Beauty & Personal care","Missing item","Mixed","Help Center",5.72,3.61,9.32],
+      ["nwvb-2648-6j3u","2026-11-27","45040","Bilinmeyen Picker (45040)","YS1250","Clear Men Shampoo 350 ml","Beauty & Personal care","Missing item","Mixed","OneView",1.89,1.8,3.69],
+      ["nwvb-2648-z2u7","2026-11-27","45040","Bilinmeyen Picker (45040)","YS3839","Ülker Cocostar Extra Delicious Coconut Cream Tablet Chocolate 97 g","Snacks","Missing item","Mixed","Help Center",1.53,3.15,4.68],
+      ["nwvb-2646-hlux","2026-11-15","43273","KEZİBAN YENİKALE TURAN","MRK.02066","La Lorraine Turkish Bagel 90 g","Ready To Consume","Missing item","Mixed","Help Center",0.36,3.6,3.96],
+      ["nwvb-2646-12aq","2026-11-13","30818","Oğuz Çağrı AK","MRK.00330","Eti Topkek Fruit Cake 40 g","Snacks","Missing item","Mixed","Help Center",0.26,3.6,3.87],
+      ["nwvb-2646-9gcp","2026-11-13","43273","KEZİBAN YENİKALE TURAN","UNOTST","Uno Super Rye Toast Bread 500 g","Bread / Bakery","Product Quality","Mixed","OneView",2.12,3.6,5.73],
+      ["nwvb-2646-g2pl","2026-11-13","39413","Burcu Meşe","MRK.03902","Kellogg's Special K Dark Chocolate Breakfast Cereal 400 g","Packaged Foods","Wrong item","Mixed","Help Center",2.43,3.33,5.76]
     ];
 
     function buildSeedOrders() {
@@ -619,34 +1057,34 @@
         comp: Number(r[11]) || 0,
         totalCost: Number(r[12]) || 0,
         isFraud: false
-      }));
+      })).sort((a, b) => (b.date || '').localeCompare(a.date || ''));
     }
 
     // ---------------------------------------------------------
     // 3. GLOBAL DURUM (STATE) & AYARLAR
     // ---------------------------------------------------------
-    const LOCAL_STORAGE_KEY = 'ys_balcova_pano_v1';
+    const LOCAL_STORAGE_KEY = 'ys_balcova_pano_v2';
 
     let rtdb = null;
     let isFirebaseReady = false;
-    let initialLoadDone = false;
+    let firebaseTimeoutHandle = null;
 
     let portalSettings = {
       targetRate: 1.50,
       dailyAvgOrders: 280,
       eurRate: 38.50,
-      currency: 'TL', // 'TL' veya 'EUR'
+      currency: 'TL',
       deletePassword: '1234'
     };
 
     let pickerDict = { ...DEFAULT_PICKER_DICT };
     let allOrders = [];
-    let dailyVolumes = {}; // { '2026-11-24': 310 }
+    let dailyVolumes = {};
     let allNotes = [];
     let allRoster = [];
     let stagingRows = [];
 
-    let dateFilterMode = 'all'; // 'all' | 'last7' | 'single' | 'custom'
+    let dateFilterMode = 'all';
     let dailyChart = null;
     let defectChart = null;
     let activeEmployeeKey = null;
@@ -720,10 +1158,7 @@
     // ---------------------------------------------------------
     function getDataDateBounds() {
       const dates = allOrders.map(o => o.date).filter(Boolean).sort();
-      if (!dates.length) {
-        const today = new Date().toISOString().slice(0, 10);
-        return { min: today, max: today };
-      }
+      if (!dates.length) return { min: '2026-11-01', max: '2026-11-27' };
       return { min: dates[0], max: dates[dates.length - 1] };
     }
 
@@ -825,7 +1260,7 @@
     });
 
     // ---------------------------------------------------------
-    // 6. FIREBASE REALTIME DATABASE & LOCALSTORAGE SENKRONİZASYONU
+    // 6. ANINDA YEREL YÜKLEME + FIREBASE RTDB (4 SN TIMEOUT)
     // ---------------------------------------------------------
     function saveToLocalBackup() {
       try {
@@ -840,23 +1275,27 @@
       } catch (e) { /* ignore quota errors */ }
     }
 
-    function loadFromLocalBackup() {
+    function loadImmediateLocalData() {
       try {
         const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed.orders) && parsed.orders.length) allOrders = parsed.orders;
-          else allOrders = buildSeedOrders();
+          allOrders = Array.isArray(parsed.orders) && parsed.orders.length ? parsed.orders : buildSeedOrders();
           if (parsed.pickerMap) pickerDict = { ...DEFAULT_PICKER_DICT, ...parsed.pickerMap };
           if (Array.isArray(parsed.zeroDefectPickers)) allRoster = parsed.zeroDefectPickers;
           if (parsed.settings) portalSettings = { ...portalSettings, ...parsed.settings };
           if (Array.isArray(parsed.coachingNotes)) allNotes = parsed.coachingNotes;
           if (parsed.dailyVolumes) dailyVolumes = parsed.dailyVolumes;
-          return;
+        } else {
+          allOrders = buildSeedOrders();
+          saveToLocalBackup();
         }
-      } catch (e) { /* ignore parse errors */ }
-      allOrders = buildSeedOrders();
-      saveToLocalBackup();
+      } catch (e) {
+        allOrders = buildSeedOrders();
+        saveToLocalBackup();
+      }
+      syncCurrencyButtons();
+      applyQuickDate('all');
     }
 
     async function persistNode(nodeName, data) {
@@ -865,36 +1304,45 @@
         try {
           await set(ref(rtdb, `balcovaPano/${nodeName}`), data);
         } catch (err) {
-          console.error(`Firebase yazma hatası (${nodeName}):`, err);
+          console.warn(`Firebase yazma hatası (${nodeName}):`, err);
           setFallbackStatus();
         }
       }
     }
 
     function setFirebaseConnectedStatus() {
+      if (firebaseTimeoutHandle) { clearTimeout(firebaseTimeoutHandle); firebaseTimeoutHandle = null; }
       const badge = document.getElementById('firebase-status-badge');
       const dot = document.getElementById('firebase-status-dot');
       const text = document.getElementById('firebase-status-text');
       badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold";
       dot.className = "w-2 h-2 rounded-full bg-emerald-500";
-      text.textContent = "Firebase Bağlı: balcova-pano";
+      text.textContent = "Firebase Bağlı";
     }
 
     function setFallbackStatus() {
       isFirebaseReady = false;
+      if (firebaseTimeoutHandle) { clearTimeout(firebaseTimeoutHandle); firebaseTimeoutHandle = null; }
       const badge = document.getElementById('firebase-status-badge');
       const dot = document.getElementById('firebase-status-dot');
       const text = document.getElementById('firebase-status-text');
-      badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-semibold";
-      dot.className = "w-2 h-2 rounded-full bg-amber-500";
-      text.textContent = "Yerel Hafıza (LocalStorage)";
+      badge.className = "flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold";
+      dot.className = "w-2 h-2 rounded-full bg-slate-500";
+      text.textContent = "Yerel Hafıza (Çevrimdışı)";
     }
 
     async function saveSettingsToFirebase() {
       await persistNode('settings', portalSettings);
     }
 
-    function initFirebase() {
+    function initFirebaseBackgroundSync() {
+      // 4 saniye içinde Firebase yanıt vermezse otomatik çevrimdışı rozetine geç (asla Bağlanıyor'da kalmaz)
+      firebaseTimeoutHandle = setTimeout(() => {
+        if (!isFirebaseReady) {
+          setFallbackStatus();
+        }
+      }, 4000);
+
       try {
         const app = initializeApp(firebaseConfig);
         rtdb = getDatabase(app);
@@ -906,32 +1354,28 @@
           const val = snapshot.val();
 
           if (!val || !val.orders) {
-            // İlk açılışta veritabanı boşsa 1-27 Kasım verilerini ve Picker sözlüğünü otomatik yaz
-            allOrders = buildSeedOrders();
-            pickerDict = { ...DEFAULT_PICKER_DICT };
+            // RTDB boşsa mevcut 1-27 Kasım verilerini RTDB'ye yaz
             const initialPayload = {
-              orders: allOrders,
+              orders: allOrders.length ? allOrders : buildSeedOrders(),
               pickerMap: pickerDict,
               zeroDefectPickers: allRoster,
               settings: portalSettings,
               coachingNotes: allNotes,
               dailyVolumes
             };
-            saveToLocalBackup();
             try {
               await set(rootRef, initialPayload);
             } catch (e) {
               setFallbackStatus();
             }
-            if (!initialLoadDone) {
-              initialLoadDone = true;
-              applyQuickDate('all');
-            }
             return;
           }
 
-          allOrders = Array.isArray(val.orders) ? val.orders.filter(Boolean) : Object.values(val.orders || {});
-          allOrders.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          // RTDB'de veri varsa senkronize et
+          const remoteOrders = Array.isArray(val.orders) ? val.orders.filter(Boolean) : Object.values(val.orders || {});
+          if (remoteOrders.length) {
+            allOrders = remoteOrders.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+          }
           pickerDict = { ...DEFAULT_PICKER_DICT, ...(val.pickerMap || {}) };
           allRoster = Array.isArray(val.zeroDefectPickers) ? val.zeroDefectPickers.filter(Boolean) : Object.values(val.zeroDefectPickers || {});
           portalSettings = { ...portalSettings, ...(val.settings || {}) };
@@ -940,31 +1384,16 @@
 
           saveToLocalBackup();
           syncCurrencyButtons();
-
-          if (!initialLoadDone) {
-            initialLoadDone = true;
-            applyQuickDate('all');
-          } else {
-            renderAll();
-            renderPickerDictTable();
-            if (activeEmployeeKey) renderEmployeeModalNotes(activeEmployeeKey);
-          }
+          renderAll();
+          renderPickerDictTable();
+          if (activeEmployeeKey) renderEmployeeModalNotes(activeEmployeeKey);
         }, (err) => {
-          console.warn("Firebase erişim/kural hatası, LocalStorage moduna geçiliyor:", err);
+          console.warn("Firebase erişim/kural hatası:", err);
           setFallbackStatus();
-          if (!initialLoadDone) {
-            initialLoadDone = true;
-            loadFromLocalBackup();
-            syncCurrencyButtons();
-            applyQuickDate('all');
-          }
         });
       } catch (err) {
         console.warn("Firebase başlatılamadı:", err);
         setFallbackStatus();
-        loadFromLocalBackup();
-        syncCurrencyButtons();
-        applyQuickDate('all');
       }
     }
 
@@ -1001,7 +1430,6 @@
       renderAll();
     });
 
-    // Ayarlar Modalı
     document.getElementById('btn-open-settings-modal').addEventListener('click', () => {
       document.getElementById('set-target-rate').value = portalSettings.targetRate;
       document.getElementById('set-daily-avg').value = portalSettings.dailyAvgOrders;
@@ -1528,7 +1956,6 @@
       });
     }
 
-    // Şifre Korumalı Çalışan Silme
     function requestPasswordDeleteEmployee(empKey) {
       pendingDeleteEmpKey = empKey;
       document.getElementById('password-modal-desc').innerHTML = `<strong>${empKey}</strong> adlı çalışanın tüm kusurlu sipariş kayıtları ve koçluk notları silinecektir. Devam etmek için silme şifresini girin.`;
@@ -1567,7 +1994,6 @@
       showToast(`${empKey} ve tüm kayıtları güvenli şekilde silindi.`, "success");
     });
 
-    // Yerel Yedek Şablon Motoru
     function generateLocalFeedback(emp, tone = 'yapici') {
       const targetStr = `%${portalSettings.targetRate.toFixed(2)}`;
       if (emp.uniqueOrderCount === 0) {
@@ -1576,7 +2002,7 @@
       const tips = {
         'Eksik Ürün': 'Siparişi kapatmadan önce el terminalindeki kalem sayısı ile poşetteki ürünleri çapraz sayman eksik ürün riskini sıfırlayacaktır.',
         'Ürün Kalitesi': 'Taze gıda, şarküteri ve unlu mamullerde ambalaj bütünlüğü ve tazelik kontrolünü poşete koymadan önce yapmanı rica ederiz.',
-        'Dökülmüş / Ezilmiş Ürün': 'Sıvı, süt ürünleri ve yumurtaları dik konumda, ayrı koruyucu poşette ve ağır ürünlerin üstünde paketlemeye özen gösterelim.',
+        'Dökülen / Ezilen Ürün': 'Sıvı, süt ürünleri ve yumurtaları dik konumda, ayrı koruyucu poşette ve ağır ürünlerin üstünde paketlemeye özen gösterelim.',
         'Yanlış Ürün': 'Benzer ambalajlı ürünlerde barkod doğrulama adımını dikkatle uygulaman yanlış ürün hatalarını tamamen önleyecektir.',
         'Gıda Kalitesi': 'Unlu mamul ve taze ürünlerde kalite/tazelik kontrolünü toplama anında yapmamız müşteri memnuniyetini doğrudan artıracaktır.',
         'Hasarlı Ürün': 'Kırılgan ve ezilebilir ürünleri ağır ürünlerle temas ettirmeden paketlemeye ekstra özen gösterelim.',
@@ -1593,7 +2019,6 @@
       return `Merhaba ${emp.name} 👋,\n\nBalçova depo kalite analizimizde bu dönem ${emp.uniqueOrderCount} benzersiz kusurlu siparişin (${emp.netSkuCount} ürün, ${formatMoney(emp.totalCost)} maliyet) olduğunu gördük. En sık karşılaşılan başlık: ${emp.topCcr3} (%${emp.topCcr3Pct}).\n\n💡 Gelişim Önerisi: ${advice}\n\nHedefimiz <${targetStr} hata oranının altında kalmak ve seni de kusursuzlar podyumunda görmek. Destek olabileceğimiz her konuda yanındayız, kolay gelsin! 💪`;
     }
 
-    // Gemini API ile AI Koçluk Metni Üretme (Exponential Backoff + Yerel Yedek)
     async function generateAICoaching(emp, tone) {
       const toneLabel = tone === 'resmi' ? 'Net ve Resmi Uyarı' : (tone === 'kisa' ? 'Kısa WhatsApp Mesajı (maksimum 3-4 cümle)' : 'Yapıcı, Destekleyici ve Motive Edici');
       const ccrSummary = Object.entries(emp.ccr3Map).map(([k, v]) => `${k}: ${v} adet`).join(', ') || 'Kusur yok';
@@ -1683,7 +2108,7 @@
       document.getElementById('btn-wa-feedback').href = `https://wa.me/?text=${encodeURIComponent(text)}`;
 
       btn.disabled = false;
-      btn.innerHTML = `<i class="fa-solid fa-sparkles"></i>✨ AI ile Hazırla`;
+      btn.innerHTML = `✨ AI ile Hazırla`;
       showToast(isAI ? "Gemini Yapay Zeka koçluk metnini hazırladı!" : "Akıllı şablon motoru ile koçluk metni hazırlandı.", "success");
     });
 
@@ -1724,7 +2149,6 @@
       showToast("Koçluk notu kaydedildi.", "success");
     });
 
-    // 0 Kusurlu Çalışan Ekleme
     const openRoster = () => document.getElementById('roster-modal').classList.remove('hidden');
     document.getElementById('btn-open-roster-modal').addEventListener('click', openRoster);
     document.getElementById('btn-podium-add-zero').addEventListener('click', openRoster);
@@ -1751,7 +2175,6 @@
       document.getElementById('podium-generated-date').textContent = `Oluşturulma: ${new Date().toLocaleDateString('tr-TR')}`;
 
       const stats = computeEmployeeStats(getFilteredOrders());
-      // En az kusurlu (0 kusurlu en başta, sonra benzersiz sipariş sayısına göre artan)
       stats.sort((a, b) => a.uniqueOrderCount - b.uniqueOrderCount || a.netSkuCount - b.netSkuCount);
 
       const top3 = stats.slice(0, 3);
@@ -1761,7 +2184,6 @@
       if (!top3.length) {
         top3Container.innerHTML = `<div class="col-span-3 text-center text-slate-400 text-sm py-8">Podyum için veri bulunamadı.</div>`;
       } else {
-        // Görsel podyum sırası: 2. (Sol), 1. (Orta - En Yüksek), 3. (Sağ)
         const order = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
         const ranks = top3.length >= 3 ? [2, 1, 3] : [1, 2, 3];
 
@@ -1932,7 +2354,6 @@
       });
     }
 
-    // WhatsApp Rapor Görseli Modalı
     document.getElementById('btn-open-wa-preview').addEventListener('click', () => {
       const range = getActiveDateRange();
       const rows = getFilteredOrdersForTable();
@@ -1988,8 +2409,11 @@
       showToast("WhatsApp rapor görseli (PNG) indirildi!", "success");
     });
 
-    // Uygulamayı Başlat
-    initFirebase();
+    // ---------------------------------------------------------
+    // 14. BAŞLATMA: ÖNCE ANINDA YEREL VERİYİ ÇİZ, SONRA FIREBASE BAĞLA
+    // ---------------------------------------------------------
+    loadImmediateLocalData();
+    initFirebaseBackgroundSync();
   </script>
 </body>
 </html>
