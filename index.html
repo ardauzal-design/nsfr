@@ -458,19 +458,16 @@
     </section>
 
     <!-- ========================================================= -->
-    <!-- SEKME 5: DETAYLI SİPARİŞLER & WHATSAPP & MAİL -->
+    <!-- SEKME 5: DETAYLI SİPARİŞLER & WHATSAPP -->
     <!-- ========================================================= -->
     <section id="tab-orders" class="tab-content hidden animate-fade-in space-y-6">
       <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-sm space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 class="text-lg font-extrabold text-slate-900">Detaylı Kusurlu Siparişler, Açıklama &amp; Raporlama</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Durumları (<strong>Net / FRAUD / Kurye Kaynaklı / Sistem Hatası</strong>) seçin, açıklamaları yazın ve görsel rapor olarak mail/WhatsApp paylaşın.</p>
+            <h2 class="text-lg font-extrabold text-slate-900">Detaylı Kusurlu Siparişler, Açıklama &amp; WhatsApp Raporu</h2>
+            <p class="text-xs sm:text-sm text-slate-500">Durumları (<strong>Net / FRAUD / Kurye Kaynaklı / Sistem Hatası</strong>) seçin, açıklamaları yazın ve görsel rapor olarak WhatsApp'tan paylaşın.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-            <button id="btn-open-mail-locked" class="px-4 py-2.5 rounded-xl bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
-              <i class="fa-solid fa-envelope-open-text"></i>Mail Gönder (Şifreli)
-            </button>
             <button id="btn-open-wa-preview" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm flex items-center gap-2 transition">
               <i class="fa-brands fa-whatsapp text-base"></i>WhatsApp PNG
             </button>
@@ -508,7 +505,7 @@
                 <th class="p-3">Ürün (TR) &amp; SKU</th>
                 <th class="p-3 text-right">Maliyet</th>
                 <th class="p-3 text-center">Durum</th>
-                <th class="p-3 min-w-[230px]">Açıklama</th>
+                <th class="p-3 min-w-[280px]">Açıklama</th>
                 <th class="p-3 text-right">İşlem</th>
               </tr>
             </thead>
@@ -588,7 +585,7 @@
         </div>
 
         <div class="border-t border-slate-200 pt-4 space-y-3">
-          <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Yönetici / Silme &amp; Mail Şifresi (Varsayılan: 1234)</h4>
+          <h4 class="font-extrabold text-slate-800 uppercase tracking-wider text-[11px]">Yönetici / Silme Şifresi (Varsayılan: 1234)</h4>
           <div class="grid grid-cols-2 gap-2">
             <input type="password" id="set-old-pass" placeholder="Mevcut Şifre" class="px-3 py-2 rounded-xl border border-slate-200 font-bold" />
             <input type="password" id="set-new-pass" placeholder="Yeni Şifre (min 4)" class="px-3 py-2 rounded-xl border border-slate-200 font-bold" />
@@ -677,7 +674,7 @@
     </div>
   </div>
 
-  <!-- 5. ŞİFRE DOĞRULAMA MODALI (SİLME & MAİL İÇİN ORTAK) -->
+  <!-- 5. ŞİFRE DOĞRULAMA MODALI (ÇALIŞAN SİLME İÇİN) -->
   <div id="password-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full shadow-2xl p-5 space-y-4">
       <h3 id="password-modal-title" class="font-extrabold text-rose-700 text-sm flex items-center gap-2"><i class="fa-solid fa-lock"></i>Yönetici Şifresi Gerekli</h3>
@@ -704,7 +701,7 @@
 
   <!-- 7. WHATSAPP RAPOR ÖNİZLEME & PNG İNDİRME MODALI -->
   <div id="wa-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+    <div class="bg-white rounded-2xl max-w-4xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
       <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
         <h3 class="font-extrabold text-slate-900 text-sm flex items-center gap-2"><i class="fa-brands fa-whatsapp text-emerald-600 text-lg"></i>WhatsApp Rapor Görseli Önizleme</h3>
         <div class="flex items-center gap-2">
@@ -714,7 +711,7 @@
       </div>
 
       <div class="p-4 overflow-y-auto custom-scrollbar bg-slate-100">
-        <div id="wa-export-card" class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200 max-w-xl mx-auto">
+        <div id="wa-export-card" class="bg-white rounded-2xl overflow-hidden shadow-md border border-slate-200 max-w-3xl mx-auto">
           <div class="bg-ys-500 text-white p-5 flex items-center justify-between">
             <div>
               <p class="text-[10px] font-bold uppercase tracking-widest opacity-90">YEMEKSEPETİ MARKET • BALÇOVA (İZMİR)</p>
@@ -746,14 +743,20 @@
             </div>
           </div>
 
-          <div class="p-3">
+          <div class="p-4">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-[10px] font-extrabold uppercase text-slate-500">Kusurlu Sipariş Detayları (İlk 35 Kayıt)</span>
+              <span class="text-[10px] font-extrabold uppercase text-slate-500">Kusurlu Sipariş Detayları &amp; Açıklamalar</span>
               <span id="wa-card-row-count" class="text-[10px] font-bold text-ys-600"></span>
             </div>
             <table class="w-full text-left text-[10px] border-collapse">
               <thead class="bg-slate-100 text-slate-600 uppercase font-bold">
-                <tr><th class="p-1.5">Tarih / Sipariş</th><th class="p-1.5">Picker</th><th class="p-1.5">Ürün &amp; Kusur</th><th class="p-1.5 text-right">Tutar</th></tr>
+                <tr>
+                  <th class="p-2">Tarih / Sipariş</th>
+                  <th class="p-2">Picker</th>
+                  <th class="p-2">Ürün &amp; Kusur</th>
+                  <th class="p-2 min-w-[190px]">Açıklama</th>
+                  <th class="p-2 text-right">Tutar</th>
+                </tr>
               </thead>
               <tbody id="wa-card-table-body" class="divide-y divide-slate-100"></tbody>
             </table>
@@ -768,151 +771,11 @@
     </div>
   </div>
 
-  <!-- 8. GÖRSEL MAİL RAPORU GÖNDERME MODALI (YÖNETİCİ ŞİFRELİ) -->
-  <div id="mail-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-5xl w-full shadow-2xl overflow-hidden flex flex-col max-h-[94vh]">
-      <!-- Modal Üst Bar -->
-      <div class="p-4 border-b border-slate-200 flex items-center justify-between bg-ys-50">
-        <h3 class="font-extrabold text-ys-900 text-sm sm:text-base flex items-center gap-2">
-          <i class="fa-solid fa-envelope-open-text text-ys-500"></i>Görsel Mail Raporu &amp; Günlük Koçluk Gönder
-        </h3>
-        <button id="btn-close-mail-modal" class="text-slate-500 hover:text-slate-800 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
-      </div>
-
-      <!-- Modal İçerik -->
-      <div class="p-4 sm:p-5 overflow-y-auto custom-scrollbar space-y-4 bg-slate-50/60">
-        <!-- Alıcı / CC / Konu -->
-        <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3 shadow-sm">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Alıcı (To):</label>
-              <input type="text" id="mail-to-input" placeholder="yonetici@yemeksepeti.com, operasyon@..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-ys-500" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">CC (Bilgi):</label>
-              <input type="text" id="mail-cc-input" placeholder="bolgemuduru@yemeksepeti.com" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-ys-500" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-[11px] font-bold text-slate-600 mb-1">Konu Başlığı:</label>
-            <input type="text" id="mail-subject-input" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50 focus:outline-none focus:ring-2 focus:ring-ys-500" />
-          </div>
-        </div>
-
-        <!-- CANLI GÖRSEL RAPOR KARTI (html2canvas ile PNG'ye çevrilir) -->
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-extrabold text-slate-700 flex items-center gap-1.5">
-            <i class="fa-solid fa-image text-ys-500"></i>Mail'e Eklenecek Görsel Rapor Önizlemesi
-          </span>
-          <button id="btn-enrich-mail-coaching" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-wand-magic-sparkles"></i>AI ile Koçluğu Zenginleştir
-          </button>
-        </div>
-
-        <div id="mail-visual-report" class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
-          <!-- Rapor Başlığı -->
-          <div class="bg-gradient-to-r from-ys-500 to-ys-600 text-white p-5 flex items-center justify-between">
-            <div>
-              <p class="text-[10px] font-bold uppercase tracking-widest opacity-90">YEMEKSEPETİ MARKET • BALÇOVA (İZMİR)</p>
-              <h4 id="mail-vis-title" class="text-lg sm:text-xl font-black mt-0.5">Kusurlu Sipariş &amp; Günlük Koçluk Raporu</h4>
-              <p id="mail-vis-period" class="text-xs font-semibold opacity-95 mt-1"></p>
-            </div>
-            <div class="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0">
-              <i class="fa-solid fa-chart-line"></i>
-            </div>
-          </div>
-
-          <!-- KPI Özet Şeridi -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-b border-slate-200 bg-slate-50 text-center py-3">
-            <div class="px-3 py-1">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Toplam Sipariş</p>
-              <p id="mail-vis-volume" class="text-base font-black text-slate-900 mt-0.5">0</p>
-            </div>
-            <div class="px-3 py-1">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Net Kusurlu &amp; Oran</p>
-              <div class="flex items-center justify-center gap-1.5 mt-0.5">
-                <span id="mail-vis-net-rate" class="text-base font-black text-ys-600">0 (%0.00)</span>
-                <span id="mail-vis-rate-badge" class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700">HEDEF ALTI</span>
-              </div>
-            </div>
-            <div class="px-3 py-1">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Ayıklananlar</p>
-              <p id="mail-vis-excluded" class="text-xs font-extrabold text-slate-700 mt-1">Fraud: 0 • Kurye: 0 • Sistem: 0</p>
-            </div>
-            <div class="px-3 py-1">
-              <p class="text-[10px] font-bold text-slate-400 uppercase">Net Maliyet</p>
-              <p id="mail-vis-cost" class="text-base font-black text-emerald-700 mt-0.5">0 ₺</p>
-            </div>
-          </div>
-
-          <!-- Detaylı Renkli Tablo (Açıklamalar Kesilmeden Tam Görünür) -->
-          <div class="p-4">
-            <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
-              <i class="fa-solid fa-table-list text-ys-500"></i>Sipariş Bazlı Detay ve Açıklamalar
-            </h5>
-            <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-left border-collapse text-[11px]">
-                <thead class="bg-slate-100 text-slate-600 uppercase text-[9px] font-bold">
-                  <tr>
-                    <th class="p-2">Tarih</th>
-                    <th class="p-2">Sipariş No</th>
-                    <th class="p-2">Picker</th>
-                    <th class="p-2">Kusur (TR)</th>
-                    <th class="p-2">Ürün (TR) &amp; SKU</th>
-                    <th class="p-2 text-right">Maliyet</th>
-                    <th class="p-2 text-center">Durum</th>
-                    <th class="p-2 min-w-[200px]">Açıklama</th>
-                  </tr>
-                </thead>
-                <tbody id="mail-vis-table-body" class="divide-y divide-slate-100"></tbody>
-              </table>
-            </div>
-          </div>
-
-          <!-- Günlük Kişi Bazlı Koçluk Fikirleri -->
-          <div class="px-4 pb-5">
-            <h5 class="text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-2.5 flex items-center gap-1.5">
-              <i class="fa-solid fa-lightbulb text-amber-500"></i>Günlük Kişi Bazlı Koçluk Fikirleri (Düzenlenebilir)
-            </h5>
-            <div id="mail-vis-coaching-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          </div>
-
-          <!-- Alt Bilgi -->
-          <div class="bg-slate-50 px-5 py-2.5 border-t border-slate-200 flex items-center justify-between text-[10px] text-slate-500 font-semibold">
-            <span id="mail-vis-footer-left">Yemeksepeti Market Balçova Kalite Yönetimi</span>
-            <span id="mail-vis-footer-right"></span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Alt Aksiyon Butonları -->
-      <div class="p-4 border-t border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2">
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-copy-mail-image" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
-            <i class="fa-regular fa-copy"></i>Rapor Görselini Kopyala (Ctrl+V)
-          </button>
-          <button id="btn-download-mail-image" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-xs font-bold flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-download text-ys-500"></i>Görseli İndir (PNG)
-          </button>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
-          <button id="btn-open-gmail" class="px-4 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
-            <i class="fa-brands fa-google"></i>Gmail ile Aç
-          </button>
-          <button id="btn-open-mailto" class="px-4 py-2.5 rounded-xl bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold shadow-sm flex items-center gap-1.5 transition">
-            <i class="fa-solid fa-paper-plane"></i>Mail Uygulamasıyla Aç
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <!-- ========================================================= -->
   <!-- STANDART SCRIPT: FIREBASE COMPAT + UYGULAMA MANTIĞI -->
   <!-- ========================================================= -->
   <script>
     (function () {
-      // Kullanıcının Kendi Firebase Yapılandırması (GitHub Pages Uyumlu)
       const firebaseConfig = {
         apiKey: "AIzaSyDfcJu8IcoJqaE6_R9Icy9wt3WBy9Kb_kc",
         authDomain: "balcova-pano.firebaseapp.com",
@@ -936,10 +799,6 @@
       function getOrderStatus(o) {
         if (o && o.status && STATUS_META[o.status]) return o.status;
         return (o && o.isFraud) ? 'fraud' : 'net';
-      }
-
-      function isNetOrder(o) {
-        return getOrderStatus(o) === 'net';
       }
 
       // ---------------------------------------------------------
@@ -1014,7 +873,7 @@
       ];
 
       function translateProductToTR(name) {
-        if (!name || name === '-' || name === 'Ürün Belirtilmemiş') return 'Ürün Belirtilmemiş';
+        if (!name || name === '-' || name === 'Ürün Belirtilmemiş' || String(name).toLowerCase() === 'null') return 'Ürün Belirtilmemiş';
         let tr = String(name).trim();
         for (let i = 0; i < PRODUCT_DICT_PHRASES.length; i++) {
           const en = PRODUCT_DICT_PHRASES[i][0];
@@ -1026,7 +885,7 @@
       }
 
       // ---------------------------------------------------------
-      // 3. BAŞLANGIÇ VERİLERİ (1-27 KASIM 2026 — 114 SKU / 97 SİPARİŞ)
+      // 3. BAŞLANGIÇ VERİLERİ (1-27 KASIM 2026)
       // ---------------------------------------------------------
       const DEFAULT_PICKER_DICT = {
         "475": "Osman AYDIN",
@@ -1196,9 +1055,7 @@
         eurRate: 38.50,
         currency: 'TL',
         deletePassword: '1234',
-        geminiApiKey: '',
-        mailTo: '',
-        mailCc: ''
+        geminiApiKey: ''
       };
 
       let pickerDict = { ...DEFAULT_PICKER_DICT };
@@ -1213,7 +1070,7 @@
       let dailyChart = null;
       let defectChart = null;
       let activeEmployeeKey = null;
-      let passwordModalAction = null; // { type: 'deleteEmp' | 'openMail', payload: ... }
+      let passwordModalAction = null;
 
       // ---------------------------------------------------------
       // 5. YARDIMCI FONKSİYONLAR
@@ -1257,12 +1114,6 @@
         return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
       }
 
-      function formatDateDot(isoStr) {
-        if (!isoStr || isoStr.length < 10) return isoStr || '-';
-        const parts = isoStr.slice(0, 10).split('-');
-        return `${parts[2]}.${parts[1]}.${parts[0]}`;
-      }
-
       function escapeHtml(str) {
         return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
       }
@@ -1288,6 +1139,12 @@
         return new Date().toISOString().slice(0, 10);
       }
 
+      function autoResizeTextarea(el) {
+        if (!el) return;
+        el.style.height = 'auto';
+        el.style.height = `${Math.max(36, el.scrollHeight)}px`;
+      }
+
       // ---------------------------------------------------------
       // 6. DİNAMİK TARİH FİLTRESİ & DÖNEMLİK TOPLAM SİPARİŞ
       // ---------------------------------------------------------
@@ -1307,19 +1164,15 @@
         const isSingle = start === end;
 
         let label = '';
-        let subjectDate = '';
         if (dateFilterMode === 'all') {
           label = `${formatDateTR(bounds.min)} - ${formatDateTR(bounds.max)} (Tümü)`;
-          subjectDate = `${formatDateDot(bounds.min)} - ${formatDateDot(bounds.max)}`;
         } else if (isSingle) {
           label = `Tarih: ${formatDateTR(start)}`;
-          subjectDate = formatDateDot(start);
         } else {
           label = `${formatDateTR(start)} - ${formatDateTR(end)}`;
-          subjectDate = `${formatDateDot(start)} - ${formatDateDot(end)}`;
         }
 
-        return { start, end, isSingle, label, subjectDate, key: `${start}_${end}` };
+        return { start, end, isSingle, label, key: `${start}_${end}` };
       }
 
       function getFilteredOrders() {
@@ -2122,26 +1975,18 @@
         });
       }
 
-      // Ortak Yönetici Şifre Kapısı (Çalışan Silme & Mail Gönderme)
+      // Yönetici Şifre Kapısı (Çalışan Silme)
       function openPasswordGate(type, payload = null) {
         passwordModalAction = { type, payload };
         const titleEl = document.getElementById('password-modal-title');
         const descEl = document.getElementById('password-modal-desc');
         const confirmBtn = document.getElementById('btn-pass-confirm');
 
-        if (type === 'deleteEmp') {
-          titleEl.innerHTML = `<i class="fa-solid fa-lock"></i>Şifre Korumalı Çalışan Silme`;
-          titleEl.className = 'font-extrabold text-rose-700 text-sm flex items-center gap-2';
-          descEl.innerHTML = `<strong>${escapeHtml(payload)}</strong> adlı çalışanın tüm kusurlu sipariş kayıtları ve koçluk notları silinecektir. Devam etmek için yönetici şifresini girin.`;
-          confirmBtn.textContent = 'Onayla ve Sil';
-          confirmBtn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold';
-        } else if (type === 'openMail') {
-          titleEl.innerHTML = `<i class="fa-solid fa-shield-keyhole"></i>Yönetici Mail Yetkilendirmesi`;
-          titleEl.className = 'font-extrabold text-ys-700 text-sm flex items-center gap-2';
-          descEl.innerHTML = `Görsel kusurlu sipariş ve günlük koçluk raporunu mail olarak hazırlamak için yönetici şifresini girin.`;
-          confirmBtn.textContent = 'Kilidi Aç';
-          confirmBtn.className = 'px-4 py-2 rounded-xl bg-ys-500 hover:bg-ys-600 text-white text-xs font-bold';
-        }
+        titleEl.innerHTML = `<i class="fa-solid fa-lock"></i>Şifre Korumalı Çalışan Silme`;
+        titleEl.className = 'font-extrabold text-rose-700 text-sm flex items-center gap-2';
+        descEl.innerHTML = `<strong>${escapeHtml(payload)}</strong> adlı çalışanın tüm kusurlu sipariş kayıtları ve koçluk notları silinecektir. Devam etmek için yönetici şifresini girin.`;
+        confirmBtn.textContent = 'Onayla ve Sil';
+        confirmBtn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold';
 
         document.getElementById('delete-password-input').value = '';
         document.getElementById('password-modal').classList.remove('hidden');
@@ -2176,8 +2021,6 @@
           await persistNode('zeroDefectPickers', allRoster);
           renderAll();
           showToast(`${empKey} ve tüm kayıtları güvenli şekilde silindi.`, "success");
-        } else if (action.type === 'openMail') {
-          openVisualMailModal();
         }
       }
 
@@ -2434,7 +2277,7 @@
       });
 
       // ---------------------------------------------------------
-      // 14. DETAYLI SİPARİŞLER TABLOSU (4 DURUM + SATIR İÇİ AÇIKLAMA)
+      // 14. DETAYLI SİPARİŞLER TABLOSU (4 DURUM + ÇOK SATIRLI AÇIKLAMA)
       // ---------------------------------------------------------
       ['orders-search', 'orders-filter-employee', 'orders-filter-defect', 'orders-filter-status'].forEach(id => {
         document.getElementById(id).addEventListener('input', renderOrdersTable);
@@ -2499,16 +2342,16 @@
 
           return `
             <tr class="${meta.rowClass}">
-              <td class="p-3 whitespace-nowrap text-slate-600">${o.date}</td>
-              <td class="p-3 font-mono font-bold text-slate-800">${o.orderId}</td>
-              <td class="p-3 font-semibold text-slate-800">${name}</td>
-              <td class="p-3"><span class="px-2 py-0.5 rounded bg-ys-50 text-ys-700 font-semibold">${translateCCR3(o.ccr3)}</span></td>
-              <td class="p-3">
-                <p class="font-semibold text-slate-800 max-w-[210px] truncate" title="${escapeHtml(o.product)}">${translateProductToTR(o.product)}</p>
+              <td class="p-3 whitespace-nowrap text-slate-600 align-top">${o.date}</td>
+              <td class="p-3 font-mono font-bold text-slate-800 whitespace-nowrap align-top">${o.orderId}</td>
+              <td class="p-3 font-semibold text-slate-800 align-top">${name}</td>
+              <td class="p-3 align-top"><span class="px-2 py-0.5 rounded bg-ys-50 text-ys-700 font-semibold inline-block">${translateCCR3(o.ccr3)}</span></td>
+              <td class="p-3 align-top">
+                <p class="font-semibold text-slate-800 max-w-[210px] leading-snug">${translateProductToTR(o.product)}</p>
                 <span class="text-[10px] font-mono text-slate-400">${o.sku}</span>
               </td>
-              <td class="p-3 text-right font-bold text-slate-800 whitespace-nowrap">${formatMoney(o.totalCost)}</td>
-              <td class="p-3 text-center">
+              <td class="p-3 text-right font-bold text-slate-800 whitespace-nowrap align-top">${formatMoney(o.totalCost)}</td>
+              <td class="p-3 text-center align-top">
                 <select data-order-id="${o.id}" class="order-status-select px-2.5 py-1 rounded-lg text-[11px] font-bold border focus:outline-none cursor-pointer transition ${meta.selectClass}">
                   <option value="net" class="bg-white text-slate-800" ${st === 'net' ? 'selected' : ''}>Net</option>
                   <option value="fraud" class="bg-white text-red-700" ${st === 'fraud' ? 'selected' : ''}>FRAUD</option>
@@ -2516,10 +2359,10 @@
                   <option value="system" class="bg-white text-purple-700" ${st === 'system' ? 'selected' : ''}>Sistem Hatası</option>
                 </select>
               </td>
-              <td class="p-3">
-                <input type="text" data-note-id="${o.id}" value="${escapeHtml(o.note || '')}" placeholder="${notePlaceholder}" class="order-note-input w-full px-2.5 py-1.5 rounded-lg border text-xs focus:outline-none focus:ring-2 ${noteStyle}" />
+              <td class="p-3 align-top">
+                <textarea rows="1" data-note-id="${o.id}" placeholder="${notePlaceholder}" class="order-note-input w-full min-w-[250px] px-2.5 py-1.5 rounded-lg border text-xs leading-snug resize-none overflow-hidden focus:outline-none focus:ring-2 ${noteStyle}">${escapeHtml(o.note || '')}</textarea>
               </td>
-              <td class="p-3 text-right">
+              <td class="p-3 text-right align-top">
                 <button data-del-order="${o.id}" class="btn-del-order text-slate-400 hover:text-rose-600 transition p-1" title="Satırı Sil">
                   <i class="fa-solid fa-trash-can"></i>
                 </button>
@@ -2541,12 +2384,14 @@
           });
         });
 
-        // Satır içi açıklama otomatik kaydetme
-        document.querySelectorAll('.order-note-input').forEach(inp => {
-          inp.addEventListener('change', async () => {
-            const item = allOrders.find(x => x.id === inp.dataset.noteId);
+        // Çok satırlı açıklama otomatik yükseklik + kaydetme
+        document.querySelectorAll('.order-note-input').forEach(ta => {
+          autoResizeTextarea(ta);
+          ta.addEventListener('input', () => autoResizeTextarea(ta));
+          ta.addEventListener('change', async () => {
+            const item = allOrders.find(x => x.id === ta.dataset.noteId);
             if (!item) return;
-            item.note = inp.value.trim();
+            item.note = ta.value.trim();
             await persistNode('orders', allOrders);
             showToast("Sipariş açıklaması kaydedildi.", "success");
           });
@@ -2566,7 +2411,7 @@
       }
 
       // ---------------------------------------------------------
-      // 15. WHATSAPP PNG ÖNİZLEME
+      // 15. WHATSAPP PNG ÖNİZLEME (AÇIKLAMALAR KESİLMEDEN TAM GÖRÜNÜR)
       // ---------------------------------------------------------
       document.getElementById('btn-open-wa-preview').addEventListener('click', () => {
         const range = getActiveDateRange();
@@ -2593,24 +2438,28 @@
         document.getElementById('wa-card-timestamp').textContent = new Date().toLocaleString('tr-TR');
 
         const waTbody = document.getElementById('wa-card-table-body');
-        waTbody.innerHTML = rows.slice(0, 35).map(o => {
-          const st = getOrderStatus(o);
-          const meta = STATUS_META[st];
-          return `
-            <tr class="${meta.rowClass}">
-              <td class="p-1.5 whitespace-nowrap">
-                <span class="font-bold text-slate-800 block">${o.date}</span>
-                <span class="font-mono text-[9px] text-slate-500">${o.orderId}</span>
-              </td>
-              <td class="p-1.5 font-semibold text-slate-800">${resolvePickerName(o.pickerId, o.pickerName)}</td>
-              <td class="p-1.5">
-                <span class="font-semibold text-slate-800 block">${translateProductToTR(o.product)}</span>
-                <span class="text-[9px] font-bold text-ys-600">[${meta.label}] ${translateCCR3(o.ccr3)}</span>
-              </td>
-              <td class="p-1.5 text-right font-bold text-slate-800 whitespace-nowrap">${formatMoney(o.totalCost)}</td>
-            </tr>
-          `;
-        }).join('');
+        waTbody.innerHTML = rows.length
+          ? rows.map(o => {
+              const st = getOrderStatus(o);
+              const meta = STATUS_META[st];
+              const noteText = (o.note || '').trim();
+              return `
+                <tr class="${meta.rowClass}">
+                  <td class="p-2 whitespace-nowrap align-top">
+                    <span class="font-bold text-slate-800 block">${o.date}</span>
+                    <span class="font-mono text-[9px] text-slate-500">${o.orderId}</span>
+                  </td>
+                  <td class="p-2 font-semibold text-slate-800 align-top">${resolvePickerName(o.pickerId, o.pickerName)}</td>
+                  <td class="p-2 align-top">
+                    <span class="font-semibold text-slate-800 block leading-snug">${translateProductToTR(o.product)}</span>
+                    <span class="text-[9px] font-bold text-ys-600">[${meta.label}] ${translateCCR3(o.ccr3)}</span>
+                  </td>
+                  <td class="p-2 text-slate-700 whitespace-normal break-words leading-snug align-top">${noteText ? escapeHtml(noteText) : '<span class="text-slate-400 italic">—</span>'}</td>
+                  <td class="p-2 text-right font-bold text-slate-800 whitespace-nowrap align-top">${formatMoney(o.totalCost)}</td>
+                </tr>
+              `;
+            }).join('')
+          : `<tr><td colspan="5" class="p-6 text-center text-slate-400">Seçili filtrede sipariş bulunamadı.</td></tr>`;
 
         document.getElementById('wa-modal').classList.remove('hidden');
       });
@@ -2628,266 +2477,7 @@
       });
 
       // ---------------------------------------------------------
-      // 16. GÖRSEL MAİL RAPORU & GÜNLÜK KİŞİ BAZLI KOÇLUK (ŞİFRELİ)
-      // ---------------------------------------------------------
-      document.getElementById('btn-open-mail-locked').addEventListener('click', () => {
-        openPasswordGate('openMail');
-      });
-      document.getElementById('btn-close-mail-modal').addEventListener('click', () => document.getElementById('mail-modal').classList.add('hidden'));
-
-      function buildDailyCoachingItems(netRows) {
-        const empMap = {};
-        netRows.forEach(o => {
-          const name = resolvePickerName(o.pickerId, o.pickerName);
-          if (!empMap[name]) empMap[name] = { name, orders: new Set(), ccrMap: {}, products: [], notes: [] };
-          empMap[name].orders.add(o.orderId);
-          const ccr = translateCCR3(o.ccr3);
-          empMap[name].ccrMap[ccr] = (empMap[name].ccrMap[ccr] || 0) + 1;
-          const pTr = translateProductToTR(o.product);
-          if (pTr && pTr !== 'Ürün Belirtilmemiş' && !empMap[name].products.includes(pTr)) {
-            empMap[name].products.push(pTr);
-          }
-          if (o.note && o.note.trim()) empMap[name].notes.push(o.note.trim());
-        });
-
-        return Object.values(empMap).map(emp => {
-          const sortedCcr = Object.entries(emp.ccrMap).sort((a, b) => b[1] - a[1]);
-          const topCcr = sortedCcr[0][0];
-          const ccrList = sortedCcr.map(([k, v]) => `${k} (${v})`).join(', ');
-          const baseTip = COACHING_TIPS_BY_CCR3[topCcr] || 'Sipariş toplama ve paketleme son kontrol adımlarına özen gösterelim.';
-          const noteAddon = emp.notes.length ? ` Yönetici aksiyonu: ${emp.notes[0]}` : '';
-          const idea = `${baseTip}${noteAddon}`;
-          return {
-            name: emp.name,
-            orderCount: emp.orders.size,
-            topCcr,
-            ccrList,
-            products: emp.products.slice(0, 3).join(', ') || 'Belirtilmemiş',
-            idea
-          };
-        }).sort((a, b) => b.orderCount - a.orderCount);
-      }
-
-      function openVisualMailModal() {
-        const range = getActiveDateRange();
-        const rows = getFilteredOrdersForTable();
-        const netRows = rows.filter(o => getOrderStatus(o) === 'net');
-        const fraudCount = rows.filter(o => getOrderStatus(o) === 'fraud').length;
-        const courierCount = rows.filter(o => getOrderStatus(o) === 'courier').length;
-        const systemCount = rows.filter(o => getOrderStatus(o) === 'system').length;
-
-        const uniqueNet = new Set(netRows.map(o => o.orderId)).size;
-        const totalCostEur = netRows.reduce((acc, o) => acc + (Number(o.totalCost) || 0), 0);
-        const volInfo = getActivePeriodVolume();
-        const rate = volInfo.total > 0 ? (uniqueNet / volInfo.total) * 100 : 0;
-        const isOk = rate < portalSettings.targetRate;
-
-        // Alıcı / CC / Konu doldur
-        document.getElementById('mail-to-input').value = portalSettings.mailTo || '';
-        document.getElementById('mail-cc-input').value = portalSettings.mailCc || '';
-        document.getElementById('mail-subject-input').value = `${range.subjectDate} Kusurlu Sipariş Açıklaması Hk.`;
-
-        // Görsel Rapor Başlık & KPI Şeridi
-        document.getElementById('mail-vis-period').textContent = `${range.label} • Hedef: <%${portalSettings.targetRate.toFixed(2)}`;
-        document.getElementById('mail-vis-volume').textContent = volInfo.total.toLocaleString('tr-TR');
-        document.getElementById('mail-vis-net-rate').textContent = `${uniqueNet} (%${rate.toFixed(2)})`;
-        const rBadge = document.getElementById('mail-vis-rate-badge');
-        rBadge.textContent = isOk ? 'HEDEF ALTI' : 'HEDEF AŞILDI';
-        rBadge.className = isOk
-          ? 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700'
-          : 'text-[9px] font-bold px-1.5 py-0.5 rounded bg-rose-100 text-rose-700';
-
-        document.getElementById('mail-vis-excluded').textContent = `Fraud: ${fraudCount} • Kurye: ${courierCount} • Sistem: ${systemCount}`;
-        document.getElementById('mail-vis-cost').textContent = formatMoney(totalCostEur);
-        document.getElementById('mail-vis-footer-right').textContent = `Oluşturulma: ${new Date().toLocaleString('tr-TR')}`;
-
-        // Görsel Tablo (Açıklamalar kesilmeden tam görünür)
-        const tbody = document.getElementById('mail-vis-table-body');
-        tbody.innerHTML = rows.length
-          ? rows.map(o => {
-              const st = getOrderStatus(o);
-              const meta = STATUS_META[st];
-              const noteText = (o.note || '').trim();
-              return `
-                <tr class="${meta.rowClass}">
-                  <td class="p-2 whitespace-nowrap text-slate-600">${o.date}</td>
-                  <td class="p-2 font-mono font-bold text-slate-800 whitespace-nowrap">${o.orderId}</td>
-                  <td class="p-2 font-semibold text-slate-800 whitespace-nowrap">${resolvePickerName(o.pickerId, o.pickerName)}</td>
-                  <td class="p-2 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded bg-ys-50 text-ys-700 font-semibold">${translateCCR3(o.ccr3)}</span></td>
-                  <td class="p-2">
-                    <span class="font-semibold text-slate-800 block">${translateProductToTR(o.product)}</span>
-                    <span class="text-[9px] font-mono text-slate-400">${o.sku}</span>
-                  </td>
-                  <td class="p-2 text-right font-bold text-slate-800 whitespace-nowrap">${formatMoney(o.totalCost)}</td>
-                  <td class="p-2 text-center whitespace-nowrap"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${meta.badgeClass}">${meta.label}</span></td>
-                  <td class="p-2 text-slate-700 whitespace-normal break-words leading-snug">${noteText ? escapeHtml(noteText) : '<span class="text-slate-400 italic">—</span>'}</td>
-                </tr>
-              `;
-            }).join('')
-          : `<tr><td colspan="8" class="p-6 text-center text-slate-400">Seçili filtrede sipariş bulunamadı.</td></tr>`;
-
-        // Günlük Kişi Bazlı Koçluk Fikirleri
-        const coachingItems = buildDailyCoachingItems(netRows);
-        const coachList = document.getElementById('mail-vis-coaching-list');
-        if (!coachingItems.length) {
-          coachList.innerHTML = `<div class="col-span-full bg-emerald-50 border border-emerald-200 rounded-xl p-3 text-xs font-bold text-emerald-700">🎉 Seçili dönemde Net depo kusuru bulunmamaktadır. Tüm ekibe teşekkürler!</div>`;
-        } else {
-          coachList.innerHTML = coachingItems.map((c, idx) => `
-            <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="font-extrabold text-slate-900 text-xs">${escapeHtml(c.name)}</span>
-                <span class="px-2 py-0.5 rounded-full bg-ys-100 text-ys-700 font-bold text-[10px]">${c.orderCount} Net Sipariş</span>
-              </div>
-              <p class="text-[10px] text-slate-500"><strong>Kusurlar:</strong> ${escapeHtml(c.ccrList)} • <strong>Ürünler:</strong> ${escapeHtml(c.products)}</p>
-              <div contenteditable="true" data-coach-emp="${escapeHtml(c.name)}" class="mail-coach-editable bg-white border border-slate-200 rounded-lg p-2 text-[11px] text-slate-800 font-medium leading-relaxed focus:outline-none focus:ring-2 focus:ring-ys-500">${escapeHtml(c.idea)}</div>
-            </div>
-          `).join('');
-        }
-
-        document.getElementById('mail-modal').classList.remove('hidden');
-      }
-
-      // Alıcı & CC değişikliklerini kaydet
-      ['mail-to-input', 'mail-cc-input'].forEach(id => {
-        document.getElementById(id).addEventListener('change', async () => {
-          portalSettings.mailTo = document.getElementById('mail-to-input').value.trim();
-          portalSettings.mailCc = document.getElementById('mail-cc-input').value.trim();
-          await saveSettingsToFirebase();
-        });
-      });
-
-      // AI ile Koçluğu Zenginleştir
-      document.getElementById('btn-enrich-mail-coaching').addEventListener('click', async () => {
-        const boxes = document.querySelectorAll('.mail-coach-editable');
-        if (!boxes.length) { showToast("Zenginleştirilecek koçluk kartı yok.", "info"); return; }
-
-        const btn = document.getElementById('btn-enrich-mail-coaching');
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Zenginleştiriliyor...`;
-
-        let aiUsed = false;
-        for (const box of boxes) {
-          const empName = box.dataset.coachEmp;
-          const currentText = box.textContent.trim();
-          const aiText = await callGeminiText(
-            "Sen Yemeksepeti Market operasyon yöneticisisin. Verilen çalışan koçluk notunu 2 kısa, net, yapıcı ve aksiyon odaklı Türkçe cümle haline getir.",
-            `Çalışan: ${empName}\nMevcut koçluk taslağı: ${currentText}`
-          );
-          if (aiText) {
-            box.textContent = aiText;
-            aiUsed = true;
-          } else {
-            // Gelişmiş akıllı şablon zenginleştirmesi
-            if (!currentText.includes('Takip:')) {
-              box.textContent = `${currentText} Takip: Vardiya başı 2 dakikalık hatırlatma yapılarak bir sonraki gün sıfır hata hedeflenecektir.`;
-            }
-          }
-        }
-
-        btn.disabled = false;
-        btn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> AI ile Koçluğu Zenginleştir`;
-        showToast(aiUsed ? "Koçluk fikirleri Gemini AI ile zenginleştirildi!" : "Koçluk fikirleri aksiyon ve takip planıyla zenginleştirildi!", "success");
-      });
-
-      // Görsel Raporu PNG Canvas'a Çevir
-      async function renderMailReportCanvas() {
-        const el = document.getElementById('mail-visual-report');
-        return await html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true });
-      }
-
-      // Panoya PNG Kopyala (Fallback: İndir)
-      async function copyMailImageToClipboard(silentFallbackDownload = true) {
-        const canvas = await renderMailReportCanvas();
-        return new Promise((resolve) => {
-          canvas.toBlob(async (blob) => {
-            if (!blob) { resolve(false); return; }
-            try {
-              if (navigator.clipboard && window.ClipboardItem) {
-                await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-                showToast("Rapor görseli panoya kopyalandı! Mail'de Ctrl+V ile yapıştırabilirsiniz.", "success");
-                resolve(true);
-                return;
-              }
-            } catch (err) {
-              console.warn("Clipboard image API hatası:", err);
-            }
-            if (silentFallbackDownload) {
-              const link = document.createElement('a');
-              link.download = `Balcova_Mail_Raporu_${getActiveDateRange().key}.png`;
-              link.href = canvas.toDataURL('image/png');
-              link.click();
-              showToast("Tarayıcı panoya görsel kopyalamayı kısıtladı; PNG indirildi!", "info");
-            }
-            resolve(false);
-          }, 'image/png');
-        });
-      }
-
-      document.getElementById('btn-copy-mail-image').addEventListener('click', () => copyMailImageToClipboard(true));
-
-      document.getElementById('btn-download-mail-image').addEventListener('click', async () => {
-        const canvas = await renderMailReportCanvas();
-        const link = document.createElement('a');
-        link.download = `Balcova_Mail_Raporu_${getActiveDateRange().key}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-        showToast("Mail rapor görseli (PNG) indirildi!", "success");
-      });
-
-      // Kısa Yönetici Özet Metni + Günlük Koçluk Fikirleri (Gmail & Mailto için)
-      function buildConciseMailBody() {
-        const range = getActiveDateRange();
-        const vol = document.getElementById('mail-vis-volume').textContent;
-        const netRate = document.getElementById('mail-vis-net-rate').textContent;
-        const excl = document.getElementById('mail-vis-excluded').textContent;
-        const cost = document.getElementById('mail-vis-cost').textContent;
-
-        const coachingLines = [];
-        document.querySelectorAll('.mail-coach-editable').forEach(box => {
-          coachingLines.push(`• ${box.dataset.coachEmp}: ${box.textContent.trim()}`);
-        });
-
-        return [
-          `Merhaba,`,
-          ``,
-          `Yemeksepeti Market Balçova (İzmir) deposunun ${range.subjectDate} dönemine ait kusurlu sipariş ve günlük koçluk özeti aşağıdadır:`,
-          ``,
-          `• Toplam Sipariş: ${vol}`,
-          `• Net Kusurlu & Hata Oranı: ${netRate} (Hedef: <%${portalSettings.targetRate.toFixed(2)})`,
-          `• Ayıklananlar: ${excl}`,
-          `• Net Maliyet: ${cost}`,
-          ``,
-          coachingLines.length ? `--- GÜNLÜK KİŞİ BAZLI KOÇLUK FİKİRLERİ ---\n${coachingLines.join('\n')}\n` : '',
-          `[Detaylı kusurlu sipariş tablosu görseli ektedir / Ctrl+V ile yapıştırıldı]`,
-          ``,
-          `İyi çalışmalar.`
-        ].filter(x => x !== null).join('\n');
-      }
-
-      document.getElementById('btn-open-gmail').addEventListener('click', async () => {
-        const to = document.getElementById('mail-to-input').value.trim();
-        const cc = document.getElementById('mail-cc-input').value.trim();
-        const su = document.getElementById('mail-subject-input').value.trim();
-        const body = buildConciseMailBody();
-
-        await copyMailImageToClipboard(false);
-        const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to)}&cc=${encodeURIComponent(cc)}&su=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
-        window.open(url, '_blank');
-      });
-
-      document.getElementById('btn-open-mailto').addEventListener('click', async () => {
-        const to = document.getElementById('mail-to-input').value.trim();
-        const cc = document.getElementById('mail-cc-input').value.trim();
-        const su = document.getElementById('mail-subject-input').value.trim();
-        const body = buildConciseMailBody();
-
-        await copyMailImageToClipboard(false);
-        const url = `mailto:${encodeURIComponent(to)}?cc=${encodeURIComponent(cc)}&subject=${encodeURIComponent(su)}&body=${encodeURIComponent(body)}`;
-        window.location.href = url;
-      });
-
-      // ---------------------------------------------------------
-      // 17. BAŞLATMA: ÖNCE ANINDA YEREL VERİYİ ÇİZ, SONRA FIREBASE BAĞLA
+      // 16. BAŞLATMA: ÖNCE ANINDA YEREL VERİYİ ÇİZ, SONRA FIREBASE BAĞLA
       // ---------------------------------------------------------
       loadImmediateLocalData();
       initFirebaseBackgroundSync();
